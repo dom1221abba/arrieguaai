@@ -1,0 +1,7 @@
+node_modules/
+media/*/*
+!media/*/.gitkeep
+media/cookies.txt
+motion/.hyperframes/
+motion/renders/
+*.log

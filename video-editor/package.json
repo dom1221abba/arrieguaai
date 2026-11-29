@@ -1,0 +1,22 @@
+{
+  "name": "claude-video-editor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio remotion/src/index.ts",
+    "render": "remotion render remotion/src/index.ts Edit media/output/edit.mp4",
+    "motion:check": "cd motion && hyperframes lint",
+    "motion:render": "cd motion && hyperframes render -o ../media/output/motion.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "hyperframes": "0.9.104",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.0",
+    "typescript": "5.9.3"
+  }
+}

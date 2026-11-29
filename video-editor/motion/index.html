@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ground: #eceef1; --grid: #d9dce1; --ink: #1f2430; --muted: #6b7280; --accent: #2563eb; --hub: #f97316; --font: "Inter", "Helvetica Neue", Arial, sans-serif; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: var(--font); color: var(--ink);
+        background-image: linear-gradient(var(--grid) 2px, transparent 2px), linear-gradient(90deg, var(--grid) 2px, transparent 2px);
+        background-size: 60px 60px; }
+      #badge { position: absolute; top: 300px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #fff;
+        font-weight: 800; font-size: 40px; letter-spacing: 4px; padding: 18px 48px; border-radius: 999px; white-space: nowrap; }
+      #title { position: absolute; top: 420px; width: 100%; text-align: center; font-weight: 800; font-size: 100px; }
+      #title em { font-family: Georgia, serif; font-weight: 400; color: var(--accent); }
+      svg#links { position: absolute; inset: 0; }
+      svg#links line { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 10 10; }
+      #hub { position: absolute; left: 540px; top: 1000px; width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%;
+        background: var(--hub); color: #fff; font-weight: 800; font-size: 50px; display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 0 80px rgba(249,115,22,.55); }
+      .tool { position: absolute; width: 330px; margin-left: -165px; margin-top: -70px; padding: 26px 0; border-radius: 22px; background: #f7f8fa;
+        box-shadow: 0 12px 30px rgba(0,0,0,.08); text-align: center; }
+      .tool b { display: block; font-size: 44px; }
+      .tool span { font-size: 30px; color: var(--muted); }
+      #count { position: absolute; top: 1500px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; font-weight: 700;
+        font-size: 38px; padding: 14px 34px; border-radius: 999px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1080" data-height="1920">
+      <div id="badge" class="clip" data-start="0" data-duration="8" data-track-index="0">PASSO 4 · CINCO FERRAMENTAS</div>
+      <h1 id="title" class="clip" data-start="0" data-duration="8" data-track-index="1">Cinco <em>ferramentas</em></h1>
+      <svg id="links" class="clip" data-start="0" data-duration="8" data-track-index="2" viewBox="0 0 1080 1920">
+        <line x1="540" y1="1000" x2="540" y2="690" />
+        <line x1="540" y1="1000" x2="200" y2="860" />
+        <line x1="540" y1="1000" x2="880" y2="860" />
+        <line x1="540" y1="1000" x2="330" y2="1300" />
+        <line x1="540" y1="1000" x2="750" y2="1300" />
+      </svg>
+      <div id="tool-remotion" class="tool clip" style="left:540px;top:690px" data-start="0" data-duration="8" data-track-index="3"><b>Remotion</b><span>monta o vídeo</span></div>
+      <div id="tool-ytdlp" class="tool clip" style="left:200px;top:860px" data-start="0" data-duration="8" data-track-index="4"><b>yt-dlp</b><span>baixa referências</span></div>
+      <div id="tool-hyperframes" class="tool clip" style="left:880px;top:860px" data-start="0" data-duration="8" data-track-index="5"><b>HyperFrames</b><span>motion graphics</span></div>
+      <div id="tool-whisper" class="tool clip" style="left:330px;top:1300px" data-start="0" data-duration="8" data-track-index="6"><b>Whisper</b><span>legendas</span></div>
+      <div id="tool-ffmpeg" class="tool clip" style="left:750px;top:1300px" data-start="0" data-duration="8" data-track-index="7"><b>FFmpeg</b><span>corta e exporta</span></div>
+      <div id="hub" class="clip" data-start="0" data-duration="8" data-track-index="8">Claude</div>
+      <div id="count" class="clip" data-start="0" data-duration="8" data-track-index="9">5 ferramentas</div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#badge", { y: -40, opacity: 0, duration: 0.5, ease: "back.out(2)" }, 0.1)
+        .from("#title", { y: 30, opacity: 0, filter: "blur(8px)", duration: 0.6, ease: "power3.out" }, 0.3)
+        .from("#hub", { scale: 0, duration: 0.7, ease: "back.out(2.2)" }, 0.8)
+        .from("#links line", { opacity: 0, duration: 0.3, stagger: 0.15 }, 1.3)
+        .from(".tool", { scale: 0.6, opacity: 0, duration: 0.5, stagger: 0.25, ease: "back.out(1.8)" }, 1.4)
+        .from("#count", { y: 30, opacity: 0, duration: 0.4, ease: "power2.out" }, 2.9)
+        .to("#hub", { scale: 1.06, duration: 0.6, yoyo: true, repeat: 6, ease: "sine.inOut" }, 3.3)
+        .to("#links line", { strokeDashoffset: -80, duration: 4.2, ease: "none" }, 3.3);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
