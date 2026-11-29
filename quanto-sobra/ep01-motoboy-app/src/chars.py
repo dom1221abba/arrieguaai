@@ -209,3 +209,104 @@ def moto(color="#C1121F", dark="#7E0D13", uid="m"):
     s += f'<ellipse cx="220" cy="-190" rx="26" ry="32" fill="#FFE27A" {b}/>'
     s += f'<path d="M 150,30 C 190,-40 270,-40 310,0" stroke="{color}" stroke-width="16" fill="none"/>'
     return s + "</g>"
+
+# ================================================================== EP02 — PEDREIRO
+def robson(uid="r", mood="worried", helmet=True, look=(0, 4)):
+    """Protagonista EP02: 36 anos, pardo, cabelo raspado, barba cheia curta,
+    camiseta azul-marinho com respingos de cimento, trena na cintura, lápis na orelha, capacete branco."""
+    skin, shade = "#C68E62", "#A36E46"
+    s = "<g>"
+    s += f'<path d="{TORSO}" fill="#1F3A5F" {_base()}/>'
+    s += f'<clipPath id="tc{uid}"><path d="{TORSO}"/></clipPath><g clip-path="url(#tc{uid})">'
+    s += f'<path d="M 60,120 C 120,150 150,250 175,780 L 200,780 L 200,100 Z" fill="#152A45"/>'
+    import random as _r; rr = _r.Random(5)
+    for _ in range(14):
+        x, y, r = rr.randint(-140, 140), rr.randint(150, 520), rr.randint(5, 13)
+        s += f'<circle cx="{x}" cy="{y}" r="{r}" fill="#C9C3B6" opacity=".85"/>'
+    s += f'<rect x="-200" y="560" width="400" height="34" fill="#5A4632" {_base()}/>'  # cinto
+    s += f'<rect x="70" y="540" width="70" height="70" rx="10" fill="#F2C14E" {_base()}/><circle cx="105" cy="575" r="16" fill="#333"/></g>'  # trena
+    s += f'<path d="M -46,124 C -36,160 36,160 46,124" fill="none" stroke="{INK}" stroke-width="5"/>'
+    s += _face(uid, skin, shade, f'<path d="M -82,0 C -80,70 -45,110 0,112 C 45,110 80,70 82,0 C 70,40 50,58 0,60 C -50,58 -70,40 -82,0 Z" fill="#2A211C" opacity=".85"/>')
+    s += f'<path d="M -30,58 Q 0,46 30,58 L 30,66 Q 0,58 -30,66 Z" fill="#2A211C"/>'  # bigode da barba
+    s += _eyes(look)
+    if mood == "worried":
+        s += f'<path d="M -52,-40 Q -34,-52 -14,-48 M 52,-40 Q 34,-52 14,-48" stroke="{INK}" stroke-width="10" fill="none" stroke-linecap="round"/>'
+        s += f'<path d="M -18,80 Q 0,72 18,80" stroke="#E9D7C9" stroke-width="5" fill="none" stroke-linecap="round"/>'
+    elif mood == "shocked":
+        s += f'<path d="M -52,-58 Q -34,-72 -14,-60 M 52,-58 Q 34,-72 14,-60" stroke="{INK}" stroke-width="10" fill="none"/>'
+        s += f'<ellipse cx="0" cy="80" rx="14" ry="16" fill="#5A1A1A" {_base()}/>'
+    elif mood == "tired":
+        s += f'<path d="M -50,-40 Q -32,-46 -14,-40 M 50,-40 Q 32,-46 14,-40" stroke="{INK}" stroke-width="9" fill="none"/>'
+        s += f'<path d="M -16,80 L 16,80" stroke="#E9D7C9" stroke-width="5" stroke-linecap="round"/>'
+    else:
+        s += f'<path d="M -50,-44 Q -32,-54 -14,-46 M 50,-44 Q 32,-54 14,-46" stroke="{INK}" stroke-width="10" fill="none" stroke-linecap="round"/>'
+        s += f'<path d="M -20,76 Q 0,90 20,76" stroke="#E9D7C9" stroke-width="5" fill="none" stroke-linecap="round"/>'
+    s += f'<path d="M -2,6 Q 14,30 -6,38" stroke="{INK}" stroke-width="4" fill="none"/>'
+    # lápis na orelha
+    s += f'<rect x="72" y="-30" width="64" height="12" rx="3" fill="#F4A261" stroke="{INK}" stroke-width="3" transform="rotate(-20 72 -30)"/>'
+    if helmet:
+        s += f'<path d="M -98,-40 C -100,-150 100,-150 98,-40 Z" fill="#F7F7F7" {_base()}/>'
+        s += f'<path d="M -118,-40 L 118,-40 L 112,-24 L -112,-24 Z" fill="#E6E6E6" {_base()}/>'
+        s += f'<path d="M 0,-128 L 0,-44" stroke="#D0D0D0" stroke-width="12"/>'
+    else:
+        s += f'<path d="M -80,-40 C -82,-110 -40,-132 0,-132 C 40,-132 82,-110 80,-40 C 70,-80 40,-96 0,-96 C -40,-96 -70,-80 -80,-40 Z" fill="#2A211C" opacity=".75"/>'
+    return s + "</g>"
+
+def tiao(uid="t", mood="stern"):
+    """Veterano EP02: Mestre Tião, 62 anos, negro, cabelo e barba brancos rentes,
+    camisa xadrez vermelha/azul de manga longa, capacete amarelo velho."""
+    skin, shade = "#6E4630", "#523322"
+    s = "<g>"
+    s += f'<path d="{TORSO}" fill="#B23A3A" {_base()}/>'
+    s += f'<clipPath id="tc{uid}"><path d="{TORSO}"/></clipPath><g clip-path="url(#tc{uid})">'
+    for x in range(-200, 220, 60):
+        s += f'<rect x="{x}" y="100" width="22" height="700" fill="#2B4C7E" opacity=".6"/>'
+    for y in range(140, 800, 60):
+        s += f'<rect x="-200" y="{y}" width="400" height="18" fill="#2B4C7E" opacity=".45"/>'
+    s += f'<path d="M 60,120 C 120,150 150,250 175,780 L 200,780 L 200,100 Z" fill="#000" opacity=".2"/></g>'
+    s += f'<path d="M -50,124 L 0,190 L 50,124 L 30,118 L 0,160 L -30,118 Z" fill="#8E2B2B" {_base()}/>'
+    s += _face(uid, skin, shade, f'<path d="M -78,10 C -74,76 -42,108 0,110 C 42,108 74,76 78,10 C 62,50 40,62 0,62 C -40,62 -62,50 -78,10 Z" fill="#EDEDED"/>')
+    s += f'<path d="M -64,-66 Q -40,-60 -30,-70 M 64,-66 Q 40,-60 30,-70" stroke="{INK}" stroke-width="3" fill="none" opacity=".5"/>'
+    s += _eyes((0, 2), lid=8, size=.9)
+    if mood == "soft":
+        s += f'<path d="M -54,-46 Q -34,-56 -12,-48 M 54,-46 Q 34,-56 12,-48" stroke="#EDEDED" stroke-width="11" fill="none" stroke-linecap="round"/>'
+        s += f'<path d="M -20,74 Q 0,86 20,74" stroke="{INK}" stroke-width="5" fill="none"/>'
+    else:
+        s += f'<path d="M -56,-48 L -12,-36 M 56,-48 L 12,-36" stroke="#EDEDED" stroke-width="11" stroke-linecap="round"/>'
+        s += f'<path d="M -18,76 L 18,76" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
+    s += f'<path d="M -2,8 Q 16,30 -6,38" stroke="{INK}" stroke-width="4" fill="none"/>'
+    s += f'<path d="M -34,58 Q 0,46 34,58 L 30,66 Q 0,58 -30,66 Z" fill="#EDEDED" stroke="{INK}" stroke-width="2"/>'
+    # capacete amarelo velho com arranhões
+    s += f'<path d="M -98,-40 C -100,-150 100,-150 98,-40 Z" fill="#F2C14E" {_base()}/>'
+    s += f'<path d="M -118,-40 L 118,-40 L 112,-24 L -112,-24 Z" fill="#D9A93A" {_base()}/>'
+    s += f'<path d="M -50,-100 L -20,-92 M 30,-110 L 50,-96 M 10,-70 L 40,-76" stroke="#9C7A2A" stroke-width="4"/>'
+    s += f'<path d="M -84,-24 C -86,-6 -84,10 -80,20 M 84,-24 C 86,-6 84,10 80,20" stroke="#EDEDED" stroke-width="9" fill="none"/>'
+    return s + "</g>"
+
+def ryan(uid="y", mood="grin", cap=True, hurt=False):
+    """Novato EP02: Ryan, 19 anos, pele clara, cabelo platinado, risco na sobrancelha,
+    camiseta de time verde, boné aba reta vermelho (sem capacete, sem cinto)."""
+    skin, shade = "#F0C8A8", "#D4A584"
+    s = "<g>"
+    s += f'<path d="{TORSO}" fill="#1E9E4A" {_base()}/>'
+    s += f'<clipPath id="tc{uid}"><path d="{TORSO}"/></clipPath><g clip-path="url(#tc{uid})">'
+    s += f'<rect x="-200" y="240" width="400" height="40" fill="#F2F2F2"/><path d="M 60,120 C 120,150 150,250 175,780 L 200,780 L 200,100 Z" fill="#137A36"/></g>'
+    s += f'<path d="M -46,124 C -36,165 36,165 46,124" fill="#F2F2F2" {_base()}/>'
+    s += _face(uid, skin, shade)
+    s += _eyes((0, 0), size=1.05)
+    if mood == "grin":
+        s += f'<path d="M -50,-48 Q -32,-62 -12,-52 M 50,-48 Q 32,-62 12,-52" stroke="#E8E2C8" stroke-width="8" fill="none" stroke-linecap="round"/>'
+        s += f'<path d="M -34,46 Q 0,94 34,46 Z" fill="#fff" {_base()}/>'
+    else:
+        s += f'<path d="M -52,-40 Q -34,-56 -14,-50 M 52,-40 Q 34,-56 14,-50" stroke="#E8E2C8" stroke-width="8" fill="none"/>'
+        s += f'<ellipse cx="0" cy="64" rx="15" ry="12" fill="#5A1A1A" {_base()}/>'
+    s += f'<path d="M 28,-62 L 34,-46" stroke="{skin}" stroke-width="6"/>'  # risco na sobrancelha
+    s += f'<path d="M -2,8 Q 12,28 -6,34" stroke="{INK}" stroke-width="4" fill="none"/>'
+    if hurt:
+        s += f'<rect x="20" y="-90" width="44" height="26" rx="5" fill="#F7E3C8" stroke="{INK}" stroke-width="3"/>'
+    # cabelo platinado curto
+    s += f'<path d="M -84,-34 C -96,-104 -50,-138 0,-138 C 50,-138 96,-104 84,-34 C 72,-56 40,-68 0,-66 C -40,-68 -72,-56 -84,-34 Z" fill="#F4EEC8" {_base()}/>'
+    if cap:  # boné aba reta vermelho
+        s += f'<path d="M -80,-104 C -82,-170 82,-170 80,-104 Z" fill="#D62828" {_base()}/>'
+        s += f'<path d="M -84,-104 L 150,-104 L 150,-90 L -84,-90 Z" fill="#9B1B1B" {_base()}/>'
+    return s + "</g>"
