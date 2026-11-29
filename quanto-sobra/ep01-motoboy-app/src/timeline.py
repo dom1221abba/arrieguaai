@@ -96,7 +96,7 @@ PLAN = [
 RECEIPT = [("Faturamento bruto", "+7.200,00", False), ("Combustível", "−665,00", True), ("Manutenção", "−470,00", True),
            ("Parcela da moto", "−620,00", True), ("Proteção veicular", "−180,00", True), ("Celular + internet", "−120,00", True),
            ("DAS MEI 2026", "−87,05", True), ("Comida na rua", "−650,00", True), ("Equipamentos", "−60,00", True),
-           ("= Sobra antes das reservas", "4.347,95", False), ("Reserva 13º + férias", "−700,00", True), ("Reserva emergência", "−300,00", True)]
+           ("= Subtotal", "4.347,95", False), ("Reserva 13º + férias", "−700,00", True), ("Reserva emergência", "−300,00", True)]
 RECEIPT_TOTALS = [7200.00, 6535.00, 6065.00, 5445.00, 5265.00, 5145.00, 5057.95, 4407.95, 4347.95, 4347.95, 3647.95, 3347.95, 3347.95]
 CRISIS = [("Sobra real do mês", "3.348,00", False), ("Sexta perdida", "−380,00", True), ("Guincho", "−250,00", True), ("Empréstimo ao Kauã", "−1.080,00", True)]
 CRISIS_TOTALS = [3348, 2968, 2718, 1638, 1638]

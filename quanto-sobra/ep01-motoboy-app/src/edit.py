@@ -179,7 +179,7 @@ def render(words, voice, out, fmt, preview=None):
     if not preview: mix_audio(plan, voice, aud, total)
     t_start, t_end = (preview if preview else (0, total))
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"]
-    if not preview: cmd += ["-i", aud, "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11"]
+    if not preview: cmd += ["-i", aud, "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000"]
     cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-r", str(FPS), "-movflags", "+faststart", "-shortest" if not preview else "-y", out]
     if preview: cmd = cmd[:-2] + [out]
     ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
@@ -233,7 +233,10 @@ def render(words, voice, out, fmt, preview=None):
                             anim_paste(fr, im, e["pos"], age, left)
                 continue
             if e["kind"] == "peak" or not (e["a"] <= t < e["b"]): continue
-            anim_paste(fr, e["img"], e["pos"], t - e["a"], e["b"] - t, bob=(e["kind"] == "arrow"))
+            pos = e["pos"]
+            if VERT and e["kind"] == "arrow" and any(r["kind"] in ("receipt", "crisis", "summary") and r["a"] <= t < r["b"] for r in ev):
+                pos = (pos[0], 300)
+            anim_paste(fr, e["img"], pos, t - e["a"], e["b"] - t, bob=(e["kind"] == "arrow"))
         ff.stdin.write(fr.tobytes())
         if fi % (FPS * 30) == 0: print(f"[{fmt}] {t:6.1f}s", flush=True)
     ff.stdin.close(); ff.wait()
