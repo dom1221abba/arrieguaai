@@ -100,7 +100,7 @@ RECEIPT = [("Faturamento bruto", "+7.200,00", False), ("Combustível", "−665,0
 RECEIPT_TOTALS = [7200.00, 6535.00, 6065.00, 5445.00, 5265.00, 5145.00, 5058.95, 4408.95, 4348.95, 4348.95, 3648.95, 3348.95, 3348.95]
 CRISIS = [("Sobra real do mês", "3.348,95", False), ("Sexta perdida", "−380,00", True), ("Guincho", "−250,00", True), ("Empréstimo ao Kauã", "−1.080,00", True)]
 CRISIS_TOTALS = [3348.95, 2968.95, 2718.95, 1638.95, 1638.95]
-SUMMARY = [("Faturamento bruto", "7.200,00", False), ("Custos", "−2.851,05", True), ("Reservas (13º/férias/emerg.)", "−1.000,00", True), ("Sobra real", "3.348,95", False)]
+SUMMARY = [("Faturamento bruto", "7.200,00", False), ("Custos", "−2.851,05", True), ("Reservas", "−1.000,00", True), ("Sobra real", "3.348,95", False)]
 SUMMARY_TOTAL = "3.348,95"
 
 SOURCES = [
