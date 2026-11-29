@@ -92,3 +92,25 @@ def scrape():  # derrapagem / batida metálica
 
 BANK = {"pop": pop, "click": click, "cash": cash, "impact": impact, "whoosh": whoosh, "ding": ding,
         "engine": engine, "siren": siren, "scrape": scrape}
+
+def hammer():  # marteladas na obra
+    n = int(1.2 * SR); out = np.zeros(n); t = np.arange(int(.18 * SR)) / SR
+    hit = (np.sin(2 * np.pi * 160 * t) * .7 + np.sin(2 * np.pi * 1900 * t) * .3) * np.exp(-t * 30)
+    for k in range(3):
+        i = int(k * .38 * SR); out[i:i + len(hit)] += hit * (1 - .15 * k)
+    return out
+
+def grinder(dur=1.6):  # makita / esmerilhadeira
+    n = int(dur * SR); t = np.arange(n) / SR
+    f = 2600 + 300 * np.sin(2 * np.pi * 3 * t)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * .4 + (rng.standard_normal(n) - lp_fast(rng.standard_normal(n), 4)) * .6
+    e = np.minimum(1, t / .15) * np.minimum(1, (dur - t) / .3)
+    return .3 * x * e
+
+def thunder():
+    n = int(3.0 * SR); t = np.arange(n) / SR
+    x = lp_fast(rng.standard_normal(n), 120) * 8
+    e = np.minimum(1, t / .05) * np.exp(-t / .9) * (1 + .5 * np.sin(2 * np.pi * 3 * t))
+    return x * e
+
+BANK.update({"hammer": hammer, "grinder": grinder, "thunder": thunder})

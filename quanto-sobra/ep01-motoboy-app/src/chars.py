@@ -283,7 +283,7 @@ def tiao(uid="t", mood="stern"):
     s += f'<path d="M -84,-24 C -86,-6 -84,10 -80,20 M 84,-24 C 86,-6 84,10 80,20" stroke="#EDEDED" stroke-width="9" fill="none"/>'
     return s + "</g>"
 
-def ryan(uid="y", mood="grin", cap=True, hurt=False):
+def ryan(uid="y", mood="grin", cap=True, hurt=False, epi=False, sling=False):
     """Novato EP02: Ryan, 19 anos, pele clara, cabelo platinado, risco na sobrancelha,
     camiseta de time verde, boné aba reta vermelho (sem capacete, sem cinto)."""
     skin, shade = "#F0C8A8", "#D4A584"
@@ -306,7 +306,28 @@ def ryan(uid="y", mood="grin", cap=True, hurt=False):
         s += f'<rect x="20" y="-90" width="44" height="26" rx="5" fill="#F7E3C8" stroke="{INK}" stroke-width="3"/>'
     # cabelo platinado curto
     s += f'<path d="M -84,-34 C -96,-104 -50,-138 0,-138 C 50,-138 96,-104 84,-34 C 72,-56 40,-68 0,-66 C -40,-68 -72,-56 -84,-34 Z" fill="#F4EEC8" {_base()}/>'
+    if sling:
+        s += f'<path d="M -120,170 L 90,330 L 120,300 L -90,140 Z" fill="#F5F5F5" {_base()}/>'
+        s += f'<path d="M -10,230 C -60,250 -110,330 -60,370 C 20,380 90,340 110,300 Z" fill="#F5F5F5" {_base()}/>'
+    if epi:  # cinto paraquedista + capacete branco (redenção)
+        s += f'<path d="M -110,140 L -60,420 M 110,140 L 60,420 M -100,300 L 100,300" stroke="#F2C14E" stroke-width="18" fill="none"/>'
+        s += f'<path d="M -110,140 L -60,420 M 110,140 L 60,420 M -100,300 L 100,300" stroke="{INK}" stroke-width="3" fill="none"/>'
+        s += f'<circle cx="0" cy="300" r="16" fill="#9AA3AD" {_base()}/>'
+        s += f'<path d="M -98,-40 C -100,-150 100,-150 98,-40 Z" fill="#F7F7F7" {_base()}/><path d="M -118,-40 L 118,-40 L 112,-24 L -112,-24 Z" fill="#E6E6E6" {_base()}/>'
+        cap = False
     if cap:  # boné aba reta vermelho
         s += f'<path d="M -80,-104 C -82,-170 82,-170 80,-104 Z" fill="#D62828" {_base()}/>'
         s += f'<path d="M -84,-104 L 150,-104 L 150,-90 L -84,-90 Z" fill="#9B1B1B" {_base()}/>'
+    return s + "</g>"
+
+
+def picape(color="#C9C2B4", uid="pk"):
+    b = _base(); s = "<g>"
+    s += f'<path d="M -380,-40 L -380,-170 L -60,-170 L -60,-300 C 40,-300 110,-290 150,-180 L 360,-160 C 390,-150 400,-120 400,-40 Z" fill="{color}" {b}/>'
+    s += f'<path d="M -30,-280 L -30,-180 L 130,-180 C 100,-260 50,-280 -30,-280 Z" fill="#9CC9E8" {b}/>'
+    s += f'<rect x="-380" y="-200" width="320" height="34" fill="#8E877A" {b}/>'
+    s += f'<rect x="370" y="-130" width="34" height="26" rx="6" fill="#FFE27A" {b}/>'
+    s += f'<line x1="-60" y1="-150" x2="-60" y2="-50" stroke="{INK}" stroke-width="4"/>'
+    for cx in (-250, 250):
+        s += f'<circle cx="{cx}" cy="-30" r="80" fill="#1B1B1B" {b}/><circle cx="{cx}" cy="-30" r="38" fill="#9AA3AD" {b}/>'
     return s + "</g>"

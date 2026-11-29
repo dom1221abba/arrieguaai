@@ -31,10 +31,10 @@ def wrap(font, txt, maxw):
 def stroked_text(d, xy, txt, font, fill, sw, anchor="la"):
     d.text(xy, txt, font=font, fill=fill, stroke_width=int(sw), stroke_fill=INK, anchor=anchor)
 
-def title_card(s=1.0):
+def title_card(s=1.0, title="MOTOBOY DE APP"):
     W, H = int(820 * s), int(330 * s)
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    stroked_text(d, (W // 2, int(70 * s)), "MOTOBOY DE APP", F("anton", 92 * s), YEL, 9 * s, "mm")
+    stroked_text(d, (W // 2, int(70 * s)), title, F("anton", 92 * s), YEL, 9 * s, "mm")
     d.rectangle([int(20 * s), int(140 * s), W - int(20 * s), int(290 * s)], fill=RED, outline=INK, width=int(7 * s))
     stroked_text(d, (W // 2, int(215 * s)), "QUANTO SOBRA?", F("anton", 118 * s), WHITE, 8 * s, "mm")
     return _shadowed(im, int(8 * s))
@@ -116,7 +116,7 @@ def postit(txt, s=1.0):
     d.rectangle([W // 2 - int(60 * s), -2, W // 2 + int(60 * s), int(26 * s)], fill=(255, 255, 255, 150))
     return _shadowed(im.rotate(-4, expand=True, resample=Image.BICUBIC), int(8 * s))
 
-def end_screen(W, H, sources, vertical=False):
+def end_screen(W, H, sources, vertical=False, footer="QUANTO SOBRA?  ·  EP01 MOTOBOY DE APP"):
     im = Image.new("RGBA", (W, H), (16, 15, 34, 255)); d = ImageDraw.Draw(im)
     s = W / 1280 if not vertical else W / 720 * .78
     pad = int((60 if not vertical else 50) * s)
@@ -130,5 +130,5 @@ def end_screen(W, H, sources, vertical=False):
             d.text((pad + (0 if j == 0 else int(22 * s)), y), l, font=f, fill=WHITE); y += lh
         y += int(8 * s)
     d.rectangle([0, H - int(70 * s), W, H], fill=RED)
-    d.text((W // 2, H - int(35 * s)), "QUANTO SOBRA?  ·  EP01 MOTOBOY DE APP", font=F("anton", 34 * s), fill=WHITE, anchor="mm")
+    d.text((W // 2, H - int(35 * s)), footer, font=F("anton", 34 * s), fill=WHITE, anchor="mm")
     return im

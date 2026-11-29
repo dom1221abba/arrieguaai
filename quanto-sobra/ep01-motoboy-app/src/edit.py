@@ -2,10 +2,12 @@
 import sys, math, json, random, subprocess, pathlib
 import numpy as np
 from PIL import Image
-import overlays as O, timeline as TL, sfx as SFX
+import importlib, os
+import overlays as O, sfx as SFX
+TL = importlib.import_module(os.environ.get("EP_TIMELINE", "timeline"))
 
 HERE = pathlib.Path(__file__).resolve().parent
-ILL = HERE.parent / "ilustracoes"
+ILL = getattr(TL, "ILL", HERE.parent / "ilustracoes")
 FPS = 24; XF = 0.18; BORDER = 0.035; END_DUR = 4.5
 
 def ease_back(u):
@@ -57,7 +59,7 @@ def overlay_events(plan, VERT, W, H):
         for o in p["ov"]:
             k = o["k"]; t = o["t"]
             if k == "title":
-                im = O.title_card(S * (1.0 if not VERT else 1.05)); add(t, o["dur"], im, ((W - im.width) // 2, int(H * (.33 if not VERT else .30)) - im.height // 2))
+                im = O.title_card(S * (1.0 if not VERT else 1.05), getattr(TL, "TITLE", "MOTOBOY DE APP")); add(t, o["dur"], im, ((W - im.width) // 2, int(H * (.33 if not VERT else .30)) - im.height // 2))
             elif k == "badge":
                 col = O.RED if o.get("color") == "red" else O.YEL; tc = O.WHITE if o.get("color") == "red" else O.INK
                 im = O.badge(o["txt"], S if not VERT else .95, col, tc, maxw=(900 if not VERT else 600))
@@ -86,31 +88,31 @@ def overlay_events(plan, VERT, W, H):
             elif k == "crisis_on": crisis = {"a": t, "lines": [(t, 0)]}
             elif k == "cline": crisis["lines"].append((t, o["i"]))
             elif k == "crisis_off": crisis["b"] = t; ev.append({"kind": "crisis", **crisis})
-            elif k == "sum_on": summ = {"a": t, "lines": [(t + d, i) for i, d in enumerate([1.0, 4.7, 8.1, 12.2])]}
+            elif k == "sum_on": summ = {"a": t, "lines": [(t + d, i) for i, d in enumerate(o.get("offs", [1.0, 4.7, 8.1, 12.2]))]}
             elif k == "sum_off": summ["b"] = t; ev.append({"kind": "summary", **summ})
     # pré-render dos estados dos recibos
-    RS = (.85 * S) if not VERT else .78
+    RS = (getattr(TL, "RS16", .85) * S) if not VERT else getattr(TL, "RS9", .78)
     for e in ev:
         if e["kind"] == "receipt":
             e["states"] = []
             for n, (tt, i) in enumerate(e["lines"]):
                 shown = TL.RECEIPT[: min(i + 1, len(TL.RECEIPT))]
-                final = i >= 12
+                final = i >= len(TL.RECEIPT)
                 lab = "SOBRA REAL" if final else "SALDO"
                 tot = f"{TL.RECEIPT_TOTALS[i]:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
-                e["states"].append((tt, O.receipt(shown, lab, tot, RS, hl=(-1 if final else len(shown) - 1))))
+                e["states"].append((tt, O.receipt(shown, lab, tot, RS, width=getattr(TL, "RECEIPT_W", 430), title=getattr(TL, "RECEIPT_TITLE", "A CONTA DO DIEGO"), hl=(-1 if final else len(shown) - 1))))
             e["pos"] = (W - e["states"][0][1].width - int(30 * S), int(120 * S)) if not VERT else None
         elif e["kind"] == "crisis":
             e["states"] = []
             for tt, i in e["lines"]:
-                shown = TL.CRISIS[: min(i + 1, 4)]
-                tot = f"{TL.CRISIS_TOTALS[i]:,.0f}".replace(",", ".") + ",00"
-                e["states"].append((tt, O.receipt(shown, "SOBRA DO MÊS" if i >= 4 else "SALDO", tot, RS, title="O MÊS DA CRISE", hl=(-1 if i >= 4 else len(shown) - 1))))
+                shown = TL.CRISIS[: min(i + 1, len(TL.CRISIS))]
+                tot = f"{TL.CRISIS_TOTALS[i]:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+                e["states"].append((tt, O.receipt(shown, "SOBRA DO MÊS" if i >= len(TL.CRISIS) else "SALDO", tot, RS, width=getattr(TL, "RECEIPT_W", 430), title="O MÊS DA CRISE", hl=(-1 if i >= len(TL.CRISIS) else len(shown) - 1))))
         elif e["kind"] == "summary":
             e["states"] = []
             for tt, i in e["lines"]:
                 shown = TL.SUMMARY[: i + 1]
-                e["states"].append((tt, O.receipt(shown, "SOBRA REAL" if i == 3 else "", "3.347,95" if i == 3 else "", RS, title="RESUMO DO MÊS", hl=len(shown) - 1)))
+                e["states"].append((tt, O.receipt(shown, "SOBRA REAL" if i == len(TL.SUMMARY) - 1 else "", getattr(TL, "SUMMARY_TOTAL", "3.347,95") if i == len(TL.SUMMARY) - 1 else "", RS, width=getattr(TL, "RECEIPT_W", 430), title="RESUMO DO MÊS", hl=len(shown) - 1)))
         if e["kind"] in ("receipt", "crisis", "summary"):
             mw = max(im.width for _, im in e["states"]); mh = max(im.height for _, im in e["states"])
             e["pos"] = (W - mw - int(30 * S), int(110 * S)) if not VERT else ((W - mw) // 2, 560)
@@ -137,7 +139,7 @@ def mix_audio(plan, voice_path, out_wav, total):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", voice_path, "-ac", "1", "-ar", str(SFX.SR), "-f", "f32le", "-"], capture_output=True).stdout
     v = np.frombuffer(raw, np.float32).astype(np.float64)
     n = int(total * SFX.SR); mix = np.zeros(n); mix[: min(n, len(v))] += v[:n]
-    G = {"pop": .16, "click": .14, "cash": .22, "impact": .38, "whoosh": .13, "ding": .15, "engine": .16, "siren": .5, "scrape": .2}
+    G = {"hammer": .2, "grinder": .12, "thunder": .3, "pop": .16, "click": .14, "cash": .22, "impact": .38, "whoosh": .13, "ding": .15, "engine": .16, "siren": .5, "scrape": .2}
     def put(x, t, g):
         i = int(t * SFX.SR)
         if i >= n: return
@@ -169,11 +171,11 @@ def render(words, voice, out, fmt, preview=None):
     print(f"[{fmt}] cortes={len(shots)} max_plano={L:.2f}s total={total:.2f}s", flush=True)
     ev = overlay_events(plan, VERT, W, H)
     imgs = {}
-    for i in range(1, 16):
+    for i in range(1, getattr(TL, "N_SCENES", 15) + 1):
         im = Image.open(ILL / f"cena{i:02d}.png").convert("RGB"); b = int(im.width * BORDER)
         imgs[i] = im.crop((b, b, im.width - b, im.height - b))
     SRC = imgs[1].width
-    endimg = O.end_screen(W, H, TL.SOURCES, VERT).convert("RGB")
+    endimg = O.end_screen(W, H, TL.SOURCES, VERT, getattr(TL, "FOOTER", "QUANTO SOBRA?  ·  EP01 MOTOBOY DE APP")).convert("RGB")
     peaks = [e["a"] for e in ev if e["kind"] == "peak"]
     aud = str(pathlib.Path(out).with_suffix(".wav"))
     if not preview: mix_audio(plan, voice, aud, total)
