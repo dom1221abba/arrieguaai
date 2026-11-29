@@ -60,7 +60,7 @@ PLAN = [
  ("terceira a parcela", 11, [{"k": "line", "i": 3, "at": "financiada r 620"}], [("click", "@line")]),
  ("quarta protecao", 11, [{"k": "line", "i": 4, "at": "batida r 180"}], [("click", "@line")]),
  ("quinta celular", 11, [{"k": "line", "i": 5}], [("click", "@line")]),
- ("sexta o mei", 11, [{"k": "line", "i": 6, "at": "subiu"}, {"k": "badge", "txt": "DAS MEI 2026 (SERVIÇOS): R$ 87,05", "at": "subiu", "dur": 4.5}], [("click", "@line"), ("pop", "@badge")]),
+ ("sexta o mei", 11, [{"k": "line", "i": 6, "at": "subiu"}, {"k": "badge", "txt": "DAS MEI 2026 (SERVIÇOS): R$ 86,05", "at": "subiu", "dur": 4.5}], [("click", "@line"), ("pop", "@badge")]),
  ("setima comida na rua", 11, [{"k": "line", "i": 7, "at": "no mes"}], [("click", "@line")]),
  ("oitava equipamento", 11, [{"k": "line", "i": 8, "at": "60 por mes"}], [("click", "@line")]),
  ("somando tudo", 11, [{"k": "line", "i": 9, "at": "de custo"}], [("cash", "@line")]),
@@ -95,17 +95,18 @@ PLAN = [
 
 RECEIPT = [("Faturamento bruto", "+7.200,00", False), ("Combustível", "−665,00", True), ("Manutenção", "−470,00", True),
            ("Parcela da moto", "−620,00", True), ("Proteção veicular", "−180,00", True), ("Celular + internet", "−120,00", True),
-           ("DAS MEI 2026", "−87,05", True), ("Comida na rua", "−650,00", True), ("Equipamentos", "−60,00", True),
-           ("= Subtotal", "4.347,95", False), ("Reserva 13º + férias", "−700,00", True), ("Reserva emergência", "−300,00", True)]
-RECEIPT_TOTALS = [7200.00, 6535.00, 6065.00, 5445.00, 5265.00, 5145.00, 5057.95, 4407.95, 4347.95, 4347.95, 3647.95, 3347.95, 3347.95]
-CRISIS = [("Sobra real do mês", "3.348,00", False), ("Sexta perdida", "−380,00", True), ("Guincho", "−250,00", True), ("Empréstimo ao Kauã", "−1.080,00", True)]
-CRISIS_TOTALS = [3348, 2968, 2718, 1638, 1638]
-SUMMARY = [("Faturamento bruto", "7.200,00", False), ("Custos", "−2.852,05", True), ("Reservas (13º/férias/emerg.)", "−1.000,00", True), ("Sobra real", "3.347,95", False)]
+           ("DAS MEI 2026", "−86,05", True), ("Comida na rua", "−650,00", True), ("Equipamentos", "−60,00", True),
+           ("= Subtotal", "4.348,95", False), ("Reserva 13º + férias", "−700,00", True), ("Reserva emergência", "−300,00", True)]
+RECEIPT_TOTALS = [7200.00, 6535.00, 6065.00, 5445.00, 5265.00, 5145.00, 5058.95, 4408.95, 4348.95, 4348.95, 3648.95, 3348.95, 3348.95]
+CRISIS = [("Sobra real do mês", "3.348,95", False), ("Sexta perdida", "−380,00", True), ("Guincho", "−250,00", True), ("Empréstimo ao Kauã", "−1.080,00", True)]
+CRISIS_TOTALS = [3348.95, 2968.95, 2718.95, 1638.95, 1638.95]
+SUMMARY = [("Faturamento bruto", "7.200,00", False), ("Custos", "−2.851,05", True), ("Reservas (13º/férias/emerg.)", "−1.000,00", True), ("Sobra real", "3.348,95", False)]
+SUMMARY_TOTAL = "3.348,95"
 
 SOURCES = [
  "IBGE – PNAD Contínua: Trabalho por meio de plataformas digitais 2024 (out/2025) e 2025 (set/2026)",
  "Ministério da Saúde – SIM/DATASUS: óbitos de motociclistas 2024 (via Portal do Trânsito)",
- "Agência Brasil / Receita Federal / Sebrae – valores do DAS MEI 2026 (salário mínimo R$ 1.621)",
+ "Agência Brasil / Receita Federal / Sebrae – DAS MEI 2026 serviços R$ 86,05 (salário mínimo R$ 1.621)",
  "ANP – Síntese Semanal de Preços nº 45/2026 (gasolina C, média nacional)",
  "iFood – taxa mínima R$ 7,50 + R$ 1,50/km (reajuste jun/2025, via Tecnoblog/CNN Brasil)",
  "Lei 8.213/1991, art. 26, II – acidente dispensa carência; exige qualidade de segurado",

@@ -23,9 +23,9 @@ CAPÍTULOS
 0:00 R$ 7.200 por mês? Faz a conta comigo
 1:49 A rotina e os 3 segredos do motoboy de app
 4:07 A conta inteira, linha por linha
-6:20 A sexta-feira de chuva
-8:34 O dilema: empresta ou não empresta?
-10:36 Fontes
+6:22 A sexta-feira de chuva
+8:37 O dilema: empresta ou não empresta?
+10:38 Fontes
 
 FONTES PÚBLICAS (2024–2026)
 • IBGE – Trabalho por meio de plataformas digitais 2024: https://agenciadenoticias.ibge.gov.br/agencia-sala-de-imprensa/2012-agencia-de-noticias/noticias/44806-numero-de-trabalhadores-por-aplicativos-cresceu-25-4-entre-2022-e-2024.html
