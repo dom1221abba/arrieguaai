@@ -65,7 +65,7 @@ def diego(uid="d", mood="worried", phone=True, look=(-2, 7)):
     s += _face(uid, skin, shade, stub)
     if phone:  # luz azul da tela no rosto
         s += f'<path d="M -60,30 C -30,95 30,95 60,30 C 30,70 -30,70 -60,30 Z" fill="#57E1F2" opacity=".18"/>'
-    s += _eyes(look)
+    s += _eyes(look, lid=(12 if mood == "tired" else 0))
     if mood == "worried":
         s += f'<path d="M -52,-46 L -16,-38 M 52,-46 L 16,-38" stroke="{INK}" stroke-width="9" stroke-linecap="round" transform="translate(0,0)"/>'
         s += f'<path d="M -52,-40 Q -34,-52 -14,-48 M 52,-40 Q 34,-52 14,-48" stroke="{INK}" stroke-width="9" fill="none" stroke-linecap="round"/>'
@@ -74,6 +74,13 @@ def diego(uid="d", mood="worried", phone=True, look=(-2, 7)):
     elif mood == "determined":
         s += f'<path d="M -52,-50 L -14,-36 M 52,-50 L 14,-36" stroke="{INK}" stroke-width="10" stroke-linecap="round"/>'
         s += f'<path d="M -20,64 L 20,62" stroke="{INK}" stroke-width="6" stroke-linecap="round"/>'
+    elif mood == "tired":
+        s += f'<path d="M -50,-40 Q -32,-46 -14,-40 M 50,-40 Q 32,-46 14,-40" stroke="{INK}" stroke-width="8" fill="none" stroke-linecap="round"/>'
+        s += f'<path d="M -20,64 Q 0,60 20,64" stroke="{INK}" stroke-width="6" fill="none" stroke-linecap="round"/>'
+        s += f'<path d="M -46,18 Q -32,24 -18,18 M 46,18 Q 32,24 18,18" stroke="#7A4A3A" stroke-width="4" fill="none" opacity=".7"/>'
+    elif mood == "shocked":
+        s += f'<path d="M -52,-58 Q -34,-72 -14,-60 M 52,-58 Q 34,-72 14,-60" stroke="{INK}" stroke-width="9" fill="none" stroke-linecap="round"/>'
+        s += f'<ellipse cx="0" cy="66" rx="14" ry="18" fill="#5A1A1A" {_base()}/>'
     else:
         s += f'<path d="M -50,-44 Q -32,-52 -14,-46 M 50,-44 Q 32,-52 14,-46" stroke="{INK}" stroke-width="9" fill="none" stroke-linecap="round"/>'
         s += f'<path d="M -22,58 Q 0,74 22,58" stroke="{INK}" stroke-width="6" fill="none" stroke-linecap="round"/>'
@@ -110,6 +117,8 @@ def val(uid="v", mood="stern"):
     for x in (-32, 32):
         s += f'<rect x="{x-26}" y="-32" width="52" height="44" rx="9" fill="#BFE3F0" fill-opacity=".18" stroke="{INK}" stroke-width="6"/>'
     s += f'<path d="M -6,-12 L 6,-12 M -58,-14 L -80,-18 M 58,-14 L 80,-18" stroke="{INK}" stroke-width="6"/>'
+    if mood == "soft":
+        s += f'<path d="M -16,74 Q 0,82 16,74" stroke="{INK}" stroke-width="5" fill="none"/>'
     if mood == "stern":
         s += f'<path d="M -58,-46 L -12,-36 M 58,-46 L 12,-36" stroke="#9E9E9E" stroke-width="11" stroke-linecap="round"/>'
     else:
@@ -117,7 +126,8 @@ def val(uid="v", mood="stern"):
     s += f'<path d="M -2,10 Q 14,30 -6,38" stroke="{INK}" stroke-width="4" fill="none"/>'
     # bigode grisalho grosso
     s += f'<path d="M -44,56 C -30,36 -8,40 0,46 C 8,40 30,36 44,56 C 30,52 16,58 0,56 C -16,58 -30,52 -44,56 Z" fill="#C9C9C9" {_base()}/>'
-    s += f'<path d="M -16,74 L 16,74" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
+    if mood != "soft":
+        s += f'<path d="M -16,74 L 16,74" stroke="{INK}" stroke-width="5" stroke-linecap="round"/>'
     # careca no topo, cabelo grisalho nas laterais
     for sx in (-1, 1):
         s += f'<path d="M {sx*70},-74 C {sx*96},-60 {sx*98},-20 {sx*90},16 L {sx*78},12 C {sx*82},-20 {sx*80},-46 {sx*64},-70 Z" fill="#C9C9C9" {_base()}/>'
@@ -125,7 +135,7 @@ def val(uid="v", mood="stern"):
     return s + "</g>"
 
 # ------------------------------------------------------------------ KAUÃ (novato)
-def kaua(uid="k", mood="grin", helmet=True):
+def kaua(uid="k", mood="grin", helmet=True, sling=False):
     skin, shade = "#8A5636", "#6A3E25"
     s = "<g>"
     s += f'<rect x="-140" y="100" width="280" height="200" rx="16" fill="#1D4ED8" {_base()}/>'  # bag azul
@@ -155,6 +165,10 @@ def kaua(uid="k", mood="grin", helmet=True):
     for (x, y, r) in [(-40,-158,16),(4,-170,18),(46,-156,16),(-20,-136,14),(24,-140,14)]:
         s += f'<circle cx="{x}" cy="{y}" r="{r}" fill="#F2C14E" stroke="{INK}" stroke-width="3"/>'
     s += f'<path d="M -70,-50 Q -40,-90 0,-80 Q 40,-90 70,-50 Q 40,-70 0,-62 Q -40,-70 -70,-50 Z" fill="#1B1B1B"/>'
+    if sling:
+        s += f'<path d="M -120,170 L 90,330 L 120,300 L -90,140 Z" fill="#F5F5F5" {_base()}/>'
+        s += f'<path d="M -10,230 C -60,250 -110,330 -60,370 C 20,380 90,340 110,300 Z" fill="#F5F5F5" {_base()}/>'
+        s += f'<rect x="-30" y="70" width="40" height="22" rx="4" fill="#F7E3C8" stroke="{INK}" stroke-width="3" transform="rotate(-10 -10 81)"/>'
     if helmet:  # capacete ABERTO branco pendurado no braço (o erro)
         s += f'<path d="M 120,360 C 120,290 230,290 230,360 L 230,390 L 120,390 Z" fill="#F4F4F4" {_base()}/>'
         s += f'<path d="M 140,360 L 210,360" stroke="{INK}" stroke-width="4"/>'
@@ -172,3 +186,26 @@ def extra(uid="x", shirt="#6C757D"):
 def place(svg, x, y, sc, flip=False):
     fx = -sc if flip else sc
     return f'<g transform="translate({x},{y}) scale({fx},{sc})">{svg}</g>'
+
+
+def moto(color="#C1121F", dark="#7E0D13", uid="m"):
+    b = _base()
+    s = "<g>"
+    s += f'<path d="M -300,-120 C -260,-150 -200,-160 -160,-150 L -150,-110 L -280,-95 Z" fill="{dark}" {b}/>'
+    s += f'<path d="M -40,-40 C -120,-20 -200,-30 -270,-50" stroke="#8D99A6" stroke-width="22" fill="none" stroke-linecap="round"/>'
+    s += f'<path d="M -40,-40 C -120,-20 -200,-30 -270,-50" stroke="{INK}" stroke-width="4" fill="none"/>'
+    for cx in (-230, 230):
+        s += f'<circle cx="{cx}" cy="0" r="98" fill="#1B1B1B" {b}/><circle cx="{cx}" cy="0" r="60" fill="#9AA3AD" {b}/><circle cx="{cx}" cy="0" r="18" fill="#444" {b}/>'
+        for a in range(0, 360, 45):
+            s += f'<line x1="{cx}" y1="0" x2="{cx}" y2="-58" stroke="#555" stroke-width="5" transform="rotate({a} {cx} 0)"/>'
+    s += f'<path d="M -230,0 L -60,-70" stroke="#333" stroke-width="18" stroke-linecap="round"/>'
+    s += f'<rect x="-70" y="-90" width="150" height="100" rx="14" fill="#6C757D" {b}/>'
+    s += f'<path d="M 230,0 L 168,-220" stroke="#B0B8C1" stroke-width="20" stroke-linecap="round"/><path d="M 230,0 L 168,-220" stroke="{INK}" stroke-width="4"/>'
+    s += f'<path d="M -170,-150 C -100,-176 -20,-172 30,-164 L 30,-130 L -160,-118 Z" fill="#1E1E1E" {b}/>'
+    s += f'<path d="M 20,-170 C 60,-215 130,-220 170,-196 L 150,-120 L 20,-112 Z" fill="{color}" {b}/>'
+    s += f'<path d="M 50,-185 C 80,-205 120,-206 150,-192" stroke="#fff" stroke-width="7" fill="none" opacity=".55"/>'
+    s += f'<path d="M -150,-112 L 150,-118 L 120,-60 L -120,-70 Z" fill="{color}" {b}/>'
+    s += f'<path d="M 140,-250 L 205,-228" stroke="{INK}" stroke-width="12" stroke-linecap="round"/>'
+    s += f'<ellipse cx="220" cy="-190" rx="26" ry="32" fill="#FFE27A" {b}/>'
+    s += f'<path d="M 150,30 C 190,-40 270,-40 310,0" stroke="{color}" stroke-width="16" fill="none"/>'
+    return s + "</g>"
