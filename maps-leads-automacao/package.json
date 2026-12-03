@@ -1,0 +1,11 @@
+{
+  "name": "maps-leads-automacao",
+  "private": true,
+  "description": "Planilha do Google + Apps Script que automatiza o funil do app Maps Leads, com o Claude na parte de IA.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
