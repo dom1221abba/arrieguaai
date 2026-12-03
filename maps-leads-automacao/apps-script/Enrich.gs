@@ -1,6 +1,7 @@
 /**
- * Enriquecimento: lê o site do negócio (e-mail, CNPJ, Instagram, WhatsApp),
- * consulta o CNPJ na BrasilAPI e, se configurada, confirma o WhatsApp na Evolution API.
+ * Enriquecimento grátis: lê o site do negócio (e-mail, CNPJ, Instagram, WhatsApp),
+ * consulta o CNPJ na BrasilAPI, testa o site no PageSpeed do Google, vê se o
+ * domínio .com.br está livre no Registro.br e, se houver, confirma o WhatsApp na Evolution API.
  */
 
 function fetchText_(url, maxLen) {
@@ -51,9 +52,39 @@ function checkWhatsApp_(number) {
   }
 }
 
+/** Teste do Google (PageSpeed Insights) no celular. Grátis; a chave só aumenta a cota. */
+function auditSite_(url) {
+  const key = getSecret_('PAGESPEED_API_KEY');
+  const api = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=' + encodeURIComponent(url) +
+    '&strategy=mobile&category=PERFORMANCE&category=SEO&locale=pt_BR' + (key ? '&key=' + encodeURIComponent(key) : '');
+  try {
+    const res = UrlFetchApp.fetch(api, { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) return {};
+    return summarizePageSpeed(JSON.parse(res.getContentText()));
+  } catch (e) {
+    return {}; // site fora do ar ou teste demorou demais
+  }
+}
+
+/** "Sim" se o domínio .com.br está livre, "Não" se já tem dono, "" se não deu para saber. */
+function checkDomain_(dominio) {
+  if (!/\.br$/.test(dominio)) return '';
+  try {
+    const res = UrlFetchApp.fetch('https://rdap.registro.br/domain/' + encodeURIComponent(dominio), {
+      muteHttpExceptions: true,
+      headers: { Accept: 'application/rdap+json' }
+    });
+    const code = res.getResponseCode();
+    if (code === 404) return 'Sim';
+    if (code === 200) return 'Não';
+  } catch (e) { /* sem resposta */ }
+  return '';
+}
+
 /** Devolve só os campos novos; não sobrescreve o que já está preenchido. */
 function enrichLead_(lead) {
   const out = {};
+  const cfg = getConfig_();
   const site = String(lead.site || '');
 
   if (site && classifyPresence(site) === PRESENCA.PROPRIO) {
@@ -92,6 +123,17 @@ function enrichLead_(lead) {
     const dados = lookupCnpj_(cnpj);
     if (lead.email || out.email || !dados.email) delete dados.email;
     Object.assign(out, dados);
+  }
+
+  if (site && classifyPresence(site) === PRESENCA.PROPRIO) {
+    if (isYes(cfg.AUDITAR_SITES) && (lead.siteNota === '' || lead.siteNota == null)) Object.assign(out, auditSite_(site));
+  } else {
+    if (!lead.dominio) out.dominio = suggestDomain(lead.nome);
+    const dom = out.dominio || lead.dominio;
+    if (dom && isYes(cfg.CHECAR_DOMINIO) && !lead.dominioLivre) {
+      const livre = checkDomain_(dom);
+      if (livre) out.dominioLivre = livre;
+    }
   }
 
   const wa = out.whatsapp || lead.whatsapp;

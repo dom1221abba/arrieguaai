@@ -11,7 +11,7 @@ function headerToKey_() {
 }
 
 function leadsSheet_() {
-  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_LEADS);
+  const sh = ss_().getSheetByName(SHEET_LEADS);
   if (!sh) throw new Error('A aba Leads não existe. Rode antes: menu 🚀 Leads › Configurar planilha.');
   return sh;
 }

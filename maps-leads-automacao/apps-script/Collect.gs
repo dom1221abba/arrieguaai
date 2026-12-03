@@ -1,6 +1,6 @@
 /**
- * Entrada de leads: CSVs exportados pelo app (via Google Drive) e coleta
- * oficial pela Google Places API (New).
+ * Entrada de leads: buscas grátis no OpenStreetMap, CSVs exportados pelo app
+ * (via Google Drive) e, opcionalmente, a Google Places API (New).
  */
 
 // ---------------------------------------------------------------- CSV do app no Drive
@@ -68,33 +68,102 @@ function searchPlaces_(query, pageToken) {
   return data;
 }
 
-/**
- * Roda cada busca marcada como ativa na aba "Buscas".
- * Cada página traz até 20 negócios e conta como uma chamada na cobrança do Google.
- */
-function collectFromPlaces() {
-  const sh = SpreadsheetApp.getActive().getSheetByName(SHEET_BUSCAS);
-  if (!sh || sh.getLastRow() < 2) throw new Error('Cadastre buscas na aba Buscas (ex.: "barbearia em Fortaleza - CE").');
-  const values = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues();
-  let total = 0;
-  values.forEach((v, i) => {
-    const query = String(v[0]).trim();
-    if (!query || !(v[2] === true || isYes_(v[2]))) return;
-    const pages = Math.min(3, Math.max(1, Number(v[1]) || 1));
-    const leads = [];
-    let token = null;
-    for (let p = 0; p < pages; p++) {
-      const data = searchPlaces_(query, token);
-      (data.places || []).forEach((pl) => {
-        const l = mapPlace(pl, query);
-        if (l) leads.push(l);
-      });
-      token = data.nextPageToken;
-      if (!token) break;
+// ---------------------------------------------------------------- OpenStreetMap (grátis, sem chave)
+
+const OVERPASS_SERVIDORES = [
+  'https://overpass-api.de/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter'
+];
+
+function searchOsm_(busca) {
+  const query = buildOverpassQuery(busca);
+  const custom = getConfig_().OVERPASS_URL;
+  const servidores = (custom ? [custom] : []).concat(OVERPASS_SERVIDORES);
+  const erros = [];
+  for (const url of servidores) {
+    try {
+      const res = UrlFetchApp.fetch(url, { method: 'post', payload: { data: query }, muteHttpExceptions: true });
+      const code = res.getResponseCode();
+      if (code === 200) {
+        const data = JSON.parse(res.getContentText());
+        return (data.elements || []).map((el) => mapOsmElement(el, busca)).filter(Boolean);
+      }
+      erros.push(hostOf(url) + ' HTTP ' + code);
+    } catch (e) {
+      erros.push(hostOf(url) + ': ' + e.message);
     }
-    const r = upsertLeads_(leads);
-    sh.getRange(i + 2, 4, 1, 2).setValues([[new Date(), r.novos]]);
-    total += r.novos;
+  }
+  throw new Error('OpenStreetMap indisponível agora (' + erros.join('; ') + '). Tente mais tarde.');
+}
+
+// ---------------------------------------------------------------- aba Buscas
+
+const BUSCAS_COLS = {
+  busca: 'Busca',
+  fonte: 'Fonte',
+  ativa: 'Ativa',
+  paginas: 'Páginas (só Google)',
+  ultima: 'Última coleta',
+  novos: 'Novos na última coleta',
+  erro: 'Erro'
+};
+const FONTE_OSM = 'OpenStreetMap (grátis)';
+const FONTE_GOOGLE = 'Google Places (chave)';
+
+/**
+ * Roda cada busca marcada como ativa na aba Buscas. OpenStreetMap é grátis;
+ * Google Places cobra por página de 20 negócios depois da cota grátis.
+ */
+function collectSearches() {
+  const sh = ss_().getSheetByName(SHEET_BUSCAS);
+  if (!sh || sh.getLastRow() < 2) throw new Error('Cadastre buscas na aba Buscas (ex.: "barbearia em Fortaleza - CE").');
+  const width = sh.getLastColumn();
+  const heads = sh.getRange(1, 1, 1, width).getValues()[0].map((h) => String(h).trim());
+  const col = {};
+  Object.keys(BUSCAS_COLS).forEach((k) => { col[k] = heads.indexOf(BUSCAS_COLS[k]); });
+  if (col.ativa < 0) col.ativa = heads.indexOf('Ativa');
+  if (col.paginas < 0) col.paginas = heads.findIndex((h) => /^P[aá]ginas/.test(h));
+  const values = sh.getRange(2, 1, sh.getLastRow() - 1, width).getValues();
+  const total = { buscas: 0, novos: 0, erros: [] };
+
+  values.forEach((v, i) => {
+    const busca = String(v[col.busca < 0 ? 0 : col.busca]).trim();
+    if (!busca || !isYes(v[col.ativa])) return;
+    const fonte = col.fonte >= 0 ? String(v[col.fonte]) : '';
+    const set = (k, val) => { if (col[k] >= 0) sh.getRange(i + 2, col[k] + 1).setValue(val); };
+    try {
+      let leads;
+      if (/google|places/i.test(fonte)) {
+        leads = collectPlaces_(busca, Number(v[col.paginas]) || 1);
+      } else {
+        leads = searchOsm_(busca);
+      }
+      const r = upsertLeads_(leads);
+      set('ultima', new Date());
+      set('novos', r.novos);
+      set('erro', '');
+      total.novos += r.novos;
+      total.buscas++;
+    } catch (e) {
+      set('erro', e.message);
+      total.erros.push(busca + ': ' + e.message);
+    }
   });
   return total;
+}
+
+function collectPlaces_(query, paginas) {
+  const leads = [];
+  let token = null;
+  for (let p = 0; p < Math.min(3, Math.max(1, paginas)); p++) {
+    const data = searchPlaces_(query, token);
+    (data.places || []).forEach((pl) => {
+      const l = mapPlace(pl, query);
+      if (l) leads.push(l);
+    });
+    token = data.nextPageToken;
+    if (!token) break;
+  }
+  return leads;
 }

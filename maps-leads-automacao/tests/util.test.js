@@ -176,7 +176,7 @@ test('prompt do Claude usa a configuração do vendedor e omite dados vazios', (
   const sys = U.buildAnalysisSystem({ SEU_NOME: 'Ana', SUA_EMPRESA: 'Ana Sites', O_QUE_VOCE_VENDE: 'sites', TOM_DA_MENSAGEM: 'Profissional' });
   assert.match(sys, /Ana, da Ana Sites/);
   assert.match(sys, /profissional e cordial/);
-  assert.match(sys, /não manda mais mensagens/);
+  assert.match(sys, /Termine exatamente com esta frase.*não mando mais mensagens\."/);
   const facts = U.buildAnalysisUser({ nome: 'Bar', presenca: 'Sem site', nota: 4.5, avaliacoes: 3, email: '' }, { linkPrevia: 'https://x/y/' });
   assert.match(facts, /^<dados>\nNegócio: Bar/);
   assert.match(facts, /Nota no Google: 4,5 \(3 avaliações\)/);

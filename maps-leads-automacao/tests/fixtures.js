@@ -88,4 +88,32 @@ const PLACES_RESPONSE = {
   ]
 };
 
-module.exports = { APP_COLUMNS, APP_ROWS, appCsv, SITE_HTML, BRASILAPI_CNPJ, PLACES_RESPONSE };
+// Resposta da API Overpass (OpenStreetMap) no formato "out center tags".
+const OVERPASS_RESPONSE = {
+  elements: [
+    {
+      type: 'node', id: 111, lat: -3.73, lon: -38.5,
+      tags: {
+        name: 'Barbearia Navalha', shop: 'hairdresser', 'contact:whatsapp': '+55 85 98765-4321',
+        'contact:instagram': 'navalha.barber', website: 'https://instagram.com/navalha.barber',
+        'addr:street': 'Rua das Flores', 'addr:housenumber': '12', 'addr:suburb': 'Aldeota', opening_hours: 'Mo-Sa 09:00-19:00'
+      }
+    },
+    {
+      type: 'way', id: 222, center: { lat: -3.74, lon: -38.51 },
+      tags: { name: 'Corte Clássico', shop: 'hairdresser', email: 'Contato@CorteClassico.com.br', website: 'corteclassico.com.br', 'addr:city': 'Fortaleza' }
+    },
+    { type: 'node', id: 333, lat: -3.7, lon: -38.4, tags: { name: 'Sem Contato', shop: 'hairdresser' } }
+  ]
+};
+
+const PAGESPEED_RESPONSE = {
+  id: 'http://corteclassico.com.br/',
+  lighthouseResult: {
+    finalDisplayedUrl: 'http://corteclassico.com.br/',
+    categories: { performance: { score: 0.34 }, seo: { score: 0.82 } },
+    audits: { 'largest-contentful-paint': { numericValue: 7890 }, viewport: { score: 0 } }
+  }
+};
+
+module.exports = { APP_COLUMNS, APP_ROWS, appCsv, SITE_HTML, BRASILAPI_CNPJ, PLACES_RESPONSE, OVERPASS_RESPONSE, PAGESPEED_RESPONSE };

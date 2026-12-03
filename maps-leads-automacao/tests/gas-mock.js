@@ -59,6 +59,11 @@ class MockRange {
     return this;
   }
   setValue(v) { this.sheet.write(this.r, this.c, v); return this; }
+  setFormula(f) {
+    this.sheet.formulas[this.r + ',' + this.c] = f;
+    this.sheet.write(this.r, this.c, '(fórmula)');
+    return this;
+  }
   clearContent() {
     for (let i = 0; i < this.nr; i++) for (let j = 0; j < this.nc; j++) this.sheet.write(this.r + i, this.c + j, '');
     return this;
@@ -69,7 +74,10 @@ class MockSheet {
   constructor(name) {
     this.name = name;
     this.data = [];
+    this.formulas = {};
   }
+  clear() { this.data = []; this.formulas = {}; return this; }
+  formulaAt(r, c) { return this.formulas[r + ',' + c]; }
   write(r, c, v) {
     if (typeof v === 'string' && /^[=+\-@]/.test(v)) {
       throw new Error(`Texto viraria fórmula na planilha: ${JSON.stringify(v)}`);
@@ -111,11 +119,90 @@ class MockSheet {
   }
 }
 
+// Google Drive, Docs e Gmail simulados.
+function createWorkspace(log) {
+  const files = [];
+  const folders = new Map();
+  let n = 0;
+  const iter = (arr) => { let i = 0; return { hasNext: () => i < arr.length, next: () => arr[i++] }; };
+  const makeFile = (name, extra) => {
+    const f = Object.assign({
+      id: 'f' + (++n), name, folder: null, sharing: null,
+      getId() { return this.id; },
+      getName() { return this.name; },
+      setName(v) { this.name = v; return this; },
+      moveTo(folder) { this.folder = folder.name; return this; },
+      getAs(mime) { return { mime, from: this.id }; },
+      setSharing(access, perm) { this.sharing = [access, perm]; return this; },
+      getUrl() { return 'https://drive.google.com/file/d/' + this.id + '/view'; }
+    }, extra);
+    files.push(f);
+    return f;
+  };
+  const makeFolder = (name) => {
+    const folder = {
+      name,
+      createFile(blob) { const f = makeFile('sem nome', { blob }); f.folder = name; return f; },
+      getFoldersByName: () => iter([]),
+      createFolder: (sub) => makeFolder(sub)
+    };
+    folders.set(name, folder);
+    return folder;
+  };
+  const docs = [];
+  const DriveApp = {
+    getFoldersByName: (name) => iter(folders.has(name) ? [folders.get(name)] : []),
+    createFolder: (name) => makeFolder(name),
+    getFileById: (id) => files.find((f) => f.id === id),
+    getFolderById: () => { throw new Error('DriveApp.getFolderById sem mock'); },
+    Access: { ANYONE_WITH_LINK: 'ANYONE_WITH_LINK' },
+    Permission: { VIEW: 'VIEW' }
+  };
+  const para = (list, text, kind) => {
+    const p = { text, kind, heading: null, glyph: null };
+    p.setHeading = (h) => { p.heading = h; return p; };
+    p.setText = (t) => { p.text = t; return p; };
+    p.setGlyphType = (g) => { p.glyph = g; return p; };
+    list.push(p);
+    return p;
+  };
+  const DocumentApp = {
+    ParagraphHeading: { TITLE: 'TITLE', HEADING2: 'HEADING2' },
+    GlyphType: { NUMBER: 'NUMBER' },
+    create(title) {
+      const items = [];
+      para(items, '', 'p');
+      const file = makeFile(title);
+      const doc = {
+        title, items, saved: false,
+        getId: () => file.id,
+        saveAndClose() { doc.saved = true; },
+        getBody: () => ({
+          getParagraphs: () => items.filter((i) => i.kind === 'p'),
+          appendParagraph: (t) => para(items, t, 'p'),
+          appendListItem: (t) => para(items, t, 'li'),
+          appendTable: (rows) => { items.push({ kind: 'table', rows }); return {}; }
+        })
+      };
+      docs.push(doc);
+      return doc;
+    }
+  };
+  const gmail = { search: () => [] };
+  const GmailApp = {
+    sendEmail: (to, subject, body, opts) => log.gmails.push({ to, subject, body, opts }),
+    search: (q, start, max) => { log.gmailSearches.push(q); return gmail.search(q, start, max); }
+  };
+  return { DriveApp, DocumentApp, GmailApp, files, folders, docs, gmail };
+}
+
 function createGas({ fetch, order = 'asc' } = {}) {
   const sheets = new Map();
   const props = new Map();
   const cache = new Map();
-  const log = { alerts: [], mails: [], fetches: [], toasts: [] };
+  const log = { alerts: [], mails: [], fetches: [], toasts: [], gmails: [], gmailSearches: [], dialogs: [] };
+  const ws = createWorkspace(log);
+  const service = { url: '' };
   let activeSheet = null;
 
   const addSheet = (name) => {
@@ -129,6 +216,7 @@ function createGas({ fetch, order = 'asc' } = {}) {
     getSheetByName: (n) => sheets.get(n) || null,
     insertSheet: (n) => addSheet(n),
     getUrl: () => 'https://docs.google.com/spreadsheets/d/teste',
+    getId: () => 'planilha-teste',
     toast: (m) => log.toasts.push(m),
     getActiveSheet: () => activeSheet,
     setActiveSheet: (s) => { activeSheet = s; return s; }
@@ -136,6 +224,7 @@ function createGas({ fetch, order = 'asc' } = {}) {
 
   const ui = lenient({
     alert: (m) => { log.alerts.push(m); },
+    showModalDialog: (html, title) => { log.dialogs.push({ html, title }); },
     createMenu: () => chain(),
     ButtonSet: { OK_CANCEL: 1 },
     Button: { OK: 1 }
@@ -170,7 +259,10 @@ function createGas({ fetch, order = 'asc' } = {}) {
         deleteProperty: (k) => props.delete(k)
       })
     },
-    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+    LockService: {
+      getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }),
+      getUserLock: () => ({ tryLock: () => true, releaseLock() {} })
+    },
     CacheService: {
       getScriptCache: () => ({ get: (k) => cache.get(k) || null, put: (k, v) => cache.set(k, v) })
     },
@@ -180,12 +272,31 @@ function createGas({ fetch, order = 'asc' } = {}) {
       base64EncodeWebSafe: (bytes) => Buffer.from(bytes).toString('base64url'),
       computeDigest: (alg, s) => [...crypto.createHash('sha256').update(String(s), 'utf8').digest()],
       DigestAlgorithm: { SHA_256: 'sha256' },
-      Charset: { UTF_8: 'utf8' }
+      Charset: { UTF_8: 'utf8' },
+      getUuid: () => crypto.randomUUID()
     },
-    MailApp: { sendEmail: (o) => log.mails.push(o) },
-    Session: { getEffectiveUser: () => ({ getEmail: () => 'eu@example.com' }) },
-    ScriptApp: lenient({ getProjectTriggers: () => [], newTrigger: () => chain(), WeekDay: { MONDAY: 1 } }),
-    DriveApp: { getFolderById: () => { throw new Error('DriveApp sem mock'); } }
+    MailApp: { sendEmail: (o) => log.mails.push(o), getRemainingDailyQuota: () => 100 },
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'eu@example.com' }), getScriptTimeZone: () => 'America/Sao_Paulo' },
+    ScriptApp: lenient({
+      getProjectTriggers: () => [],
+      newTrigger: (fn) => { log.triggers = (log.triggers || []).concat(fn); return chain(); },
+      WeekDay: { MONDAY: 1 },
+      getService: () => ({ getUrl: () => service.url })
+    }),
+    HtmlService: {
+      createHtmlOutput: (html) => lenient({ html: String(html) }),
+      createTemplateFromFile: (name) => {
+        const tpl = {
+          name,
+          evaluate: () => lenient({ template: name, token: tpl.token, html: fs.readFileSync(path.join(GAS_DIR, name + '.html'), 'utf8') })
+        };
+        return tpl;
+      }
+    },
+    ContentService: { createTextOutput: (t) => ({ text: t }) },
+    DriveApp: ws.DriveApp,
+    DocumentApp: ws.DocumentApp,
+    GmailApp: ws.GmailApp
   };
   vm.createContext(context);
 
@@ -199,6 +310,9 @@ function createGas({ fetch, order = 'asc' } = {}) {
     context,
     log,
     props,
+    ws,
+    service,
+    cache,
     sheet: (n) => sheets.get(n),
     setActive: (n) => { activeSheet = sheets.get(n); },
     run: (code) => vm.runInContext(code, context),
@@ -206,11 +320,11 @@ function createGas({ fetch, order = 'asc' } = {}) {
   };
 }
 
-/** Carrega só as funções puras (Util.gs e Prompts.gs). */
+/** Carrega só as funções puras. */
 function loadPure() {
   const context = { console };
   vm.createContext(context);
-  for (const f of ['Util.gs', 'Prompts.gs']) {
+  for (const f of ['Util.gs', 'Prompts.gs', 'Templates.gs', 'Osm.gs']) {
     vm.runInContext(fs.readFileSync(path.join(GAS_DIR, f), 'utf8'), context, { filename: f });
   }
   return context;

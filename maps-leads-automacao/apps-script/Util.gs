@@ -11,22 +11,38 @@ var COL = {
   prioridade: 'Prioridade',
   score: 'Score',
   etapa: 'Etapa',
-  proximo: 'Próximo contato',
-  linkWa: 'Link WhatsApp',
+  envio: 'Envio',
+  canal: 'Canal',
   mensagem: 'Mensagem',
+  assunto: 'Assunto do e-mail',
+  linkWa: 'Link WhatsApp',
+  tipoMsg: 'Tipo da mensagem',
   resumo: 'Resumo IA',
+  abordagem: 'Abordagem',
+  geradoPor: 'Gerado por',
+  proximo: 'Próximo contato',
+  passo: 'Follow-ups enviados',
+  envios: 'Envios',
+  ultimoEnvio: 'Último envio',
+  respondeuEm: 'Respondeu em',
+  ultimaResposta: 'Última resposta',
   siteDemo: 'Site demo',
+  proposta: 'Proposta',
   telefone: 'Telefone',
   whatsapp: 'WhatsApp',
   waConfirmado: 'WhatsApp confirmado',
+  email: 'E-mail',
   endereco: 'Endereço',
   cidade: 'Cidade',
   nota: 'Nota',
   avaliacoes: 'Avaliações',
   presenca: 'Presença online',
   site: 'Site',
+  auditoria: 'Auditoria do site',
+  siteNota: 'Nota do site (celular)',
+  dominio: 'Domínio sugerido',
+  dominioLivre: 'Domínio livre?',
   instagram: 'Instagram',
-  email: 'E-mail',
   cnpj: 'CNPJ',
   razao: 'Razão social',
   porte: 'Porte',
@@ -38,8 +54,8 @@ var COL = {
   detalhes: 'Detalhes extras',
   origem: 'Origem',
   busca: 'Busca',
-  maps: 'Google Maps',
-  placeId: 'Place ID',
+  maps: 'Mapa',
+  placeId: 'ID do lugar',
   processado: 'Processado em',
   erro: 'Erro'
 };
@@ -47,10 +63,22 @@ var COL = {
 var LEAD_KEYS = Object.keys(COL);
 var LEAD_HEADERS = LEAD_KEYS.map(function (k) { return COL[k]; });
 
-var ETAPAS = ['Novo', 'Contatado', 'Respondeu', 'Proposta enviada', 'Fechado', 'Perdido', 'Não contatar'];
-var ETAPAS_FINAIS = ['Fechado', 'Perdido', 'Não contatar'];
-// Dias até o próximo contato quando a etapa muda.
+var ETAPAS = ['Novo', 'Contatado', 'Respondeu', 'Proposta enviada', 'Fechado', 'Perdido', 'Sem resposta', 'Não contatar'];
+var ETAPAS_FINAIS = ['Fechado', 'Perdido', 'Sem resposta', 'Não contatar'];
+// Dias até o próximo contato quando a etapa muda à mão.
 var FOLLOW_UP_DIAS = { 'Contatado': 3, 'Respondeu': 1, 'Proposta enviada': 2 };
+
+var ENVIO = {
+  PENDENTE: 'Aguardando aprovação',
+  FILA: 'Na fila de envio',
+  ENVIADO: 'Enviado',
+  IGNORADO: 'Ignorado',
+  FALHOU: 'Falhou'
+};
+
+var TIPO_MSG = { PRIMEIRO: 'Primeiro contato', FOLLOW: 'Follow-up', PROPOSTA: 'Proposta', RESPOSTA: 'Resposta' };
+
+var CANAL = { WHATSAPP: 'WhatsApp', EMAIL: 'E-mail', NENHUM: 'Sem contato' };
 
 var PRESENCA = { NENHUMA: 'Sem site', SOCIAL: 'Só rede social', PROPRIO: 'Tem site' };
 
@@ -89,6 +117,14 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+/** Hash simples e estável, para escolher variações de texto sem sorteio. */
+function hashStr(s) {
+  var h = 0;
+  s = String(s || '');
+  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
 // Valores que começam com = + - @ virariam fórmula na planilha. O apóstrofo
 // força texto e não aparece na célula.
 function sanitizeForSheet(v) {
@@ -103,14 +139,63 @@ function unescapeAppCell(v) {
   return /^'[=@+\-\t\r]/.test(v) ? v.slice(1) : v;
 }
 
-// "4,7" → 4.7 ; "" → 0
+// "4,7" → 4.7 ; "1.234" → 1234 ; "" → 0
 function parseNumberBr(v) {
   if (typeof v === 'number') return v;
   var s = String(v || '').trim();
   if (!s) return 0;
-  if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); // 1.234
+  if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
   var n = parseFloat(s.replace(',', '.'));
   return isNaN(n) ? 0 : n;
+}
+
+/** "Sim", "s", "true", caixa marcada... */
+function isYes(v) {
+  return v === true || /^(sim|s|yes|true|1|verdadeiro)$/i.test(String(v == null ? '' : v).trim());
+}
+
+/** Pedido para parar de receber mensagens. */
+function isOptOut(text) {
+  var t = String(text || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return /\b(pare|parar|para de|sair|remover|remova|descadastr\w*|stop|nao (tenho|temos) interesse|sem interesse|nao quero|nao me (mande|envie|chame)|nao mande mais|bloquear)\b/.test(t);
+}
+
+// ---------------------------------------------------------------- datas
+
+function startOfDay(d) {
+  var x = new Date(d.getTime());
+  x.setHours(0, 0, 0, 0);
+  return x;
+}
+
+function addDays(d, n) {
+  var x = startOfDay(d);
+  x.setDate(x.getDate() + n);
+  return x;
+}
+
+function isDate(v) {
+  return Object.prototype.toString.call(v) === '[object Date]' && !isNaN(v.getTime());
+}
+
+function sameDay(a, b) {
+  return isDate(a) && isDate(b) && startOfDay(a).getTime() === startOfDay(b).getTime();
+}
+
+/**
+ * Janela de envio automático. horas = "9-18"; dias = "seg-sex", "seg-sab" ou "todos".
+ */
+function withinSendWindow(now, horas, dias) {
+  var m = String(horas || '9-18').match(/(\d{1,2})\D+(\d{1,2})/);
+  var ini = m ? Number(m[1]) : 9;
+  var fim = m ? Number(m[2]) : 18;
+  var h = now.getHours();
+  if (h < ini || h >= fim) return false;
+  var d = now.getDay(); // 0 = domingo
+  var regra = slugify(dias || 'seg-sex');
+  if (regra === 'todos') return true;
+  if (regra === 'seg-sab') return d !== 0;
+  return d !== 0 && d !== 6;
 }
 
 // ---------------------------------------------------------------- CSV
@@ -180,6 +265,14 @@ function isMobileBr(waNumber) {
   return /^55\d{2}9\d{8}$/.test(String(waNumber || ''));
 }
 
+/** Variações do mesmo número: com e sem o 9 extra do celular (o WhatsApp às vezes usa a antiga). */
+function phoneVariants(waNumber) {
+  var n = digits(waNumber);
+  if (/^55\d{2}9\d{8}$/.test(n)) return [n, n.slice(0, 4) + n.slice(5)];
+  if (/^55\d{2}[6-9]\d{7}$/.test(n)) return [n, n.slice(0, 4) + '9' + n.slice(4)];
+  return n ? [n] : [];
+}
+
 function buildWaLink(waNumber, text) {
   if (!waNumber) return '';
   return 'https://wa.me/' + waNumber + (text ? '?text=' + encodeURIComponent(text) : '');
@@ -207,28 +300,36 @@ function cityOf(address) {
   return last ? last[1].trim() + ' - ' + last[2] : '';
 }
 
+/** Sugestão de domínio .com.br a partir do nome ("Barbearia do Zé" → barbeariadoze.com.br). */
+function suggestDomain(nome) {
+  var s = slugify(nome).replace(/-/g, '').slice(0, 26);
+  return s.length >= 3 ? s + '.com.br' : '';
+}
+
 // ---------------------------------------------------------------- pontuação
 
 /**
  * 0 a 100: quanto maior, mais promissor como cliente de presença online.
- * Mesmo critério geral do app: sem site pesa mais, e negócios bem avaliados
- * e com muitas avaliações têm movimento (e dinheiro) para investir.
+ * Sem site pesa mais; negócios bem avaliados e com muitas avaliações têm
+ * movimento (e dinheiro) para investir; site lento também é oportunidade.
  */
 function scoreLead(lead) {
   var s = 0;
   if (lead.presenca === PRESENCA.NENHUMA) s += 40;
   else if (lead.presenca === PRESENCA.SOCIAL) s += 30;
+  else if (lead.siteNota !== '' && lead.siteNota != null && Number(lead.siteNota) < 50) s += 15;
   if (lead.whatsapp) {
     s += 15;
     if (isMobileBr(lead.whatsapp)) s += 5;
-  }
+  } else if (lead.email) s += 8;
   var n = parseNumberBr(lead.avaliacoes);
   s += Math.min(25, Math.round(Math.log(n + 1) / Math.LN10 * 10));
   var r = parseNumberBr(lead.nota);
   if (r >= 4.5) s += 10; else if (r >= 4) s += 7; else if (r >= 3.5) s += 3;
   if (lead.endereco) s += 5;
-  if (lead.email) s += 3;
+  if (lead.email && lead.whatsapp) s += 3;
   if (/ativa/i.test(lead.situacao || '')) s += 2;
+  if (lead.dominioLivre === 'Sim') s += 3;
   return Math.min(100, s);
 }
 
@@ -251,6 +352,17 @@ function leadKeys(lead) {
 
 function leadId(lead) {
   return leadKeys(lead)[0] || 'x:' + slugify(lead.nome);
+}
+
+function finishLead_(lead) {
+  lead.whatsapp = lead.whatsapp || normalizeBrPhone(lead.telefone);
+  lead.cidade = lead.cidade || cityOf(lead.endereco);
+  lead.presenca = classifyPresence(lead.site);
+  lead.score = scoreLead(lead);
+  lead.prioridade = tierOf(lead.score);
+  lead.etapa = lead.etapa || 'Novo';
+  lead.id = leadId(lead);
+  return lead;
 }
 
 // ---------------------------------------------------------------- mapeamentos
@@ -279,12 +391,10 @@ function mapAppCsvRow(r) {
     origem: 'App Maps Leads'
   };
   lead.whatsapp = normalizeBrPhone(digits(get('WhatsApp')) || lead.telefone);
-  lead.cidade = cityOf(lead.endereco);
-  lead.presenca = classifyPresence(lead.site);
   var extras = [
     ['Descrição no Google', get('Descrição')],
     ['Horário', get('Horário')],
-    ['Ficha reivindicada', get('Ficha reivindicada')],
+    ['Ficha do Google reivindicada pelo dono', get('Ficha reivindicada')],
     ['Fotos na ficha', get('Fotos')],
     ['Plataformas', get('Plataformas')],
     ['Onde vende', get('Onde vende')],
@@ -296,19 +406,17 @@ function mapAppCsvRow(r) {
     ['Dicas do app', get('Dicas de abordagem')]
   ].filter(function (p) { return p[1]; }).map(function (p) { return p[0] + ': ' + p[1]; });
   lead.detalhes = truncate(extras.join('\n'), 3000);
-  lead.score = scoreLead(lead);
-  lead.prioridade = tierOf(lead.score);
-  lead.id = leadId(lead);
-  return lead;
+  return finishLead_(lead);
 }
 
 /** Resultado da Places API (New) → lead. Devolve null para negócio fechado. */
 function mapPlace(p, query) {
   if (!p || p.businessStatus === 'CLOSED_PERMANENTLY') return null;
-  var lead = {
+  return finishLead_({
     nome: (p.displayName && p.displayName.text) || '',
     categoria: (p.primaryTypeDisplayName && p.primaryTypeDisplayName.text) || '',
     telefone: p.nationalPhoneNumber || '',
+    whatsapp: normalizeBrPhone(p.internationalPhoneNumber || p.nationalPhoneNumber),
     endereco: p.formattedAddress || '',
     nota: p.rating || 0,
     avaliacoes: p.userRatingCount || 0,
@@ -316,16 +424,8 @@ function mapPlace(p, query) {
     maps: p.googleMapsUri || '',
     placeId: p.id || '',
     busca: query || '',
-    etapa: 'Novo',
     origem: 'Google Places API'
-  };
-  lead.whatsapp = normalizeBrPhone(p.internationalPhoneNumber || p.nationalPhoneNumber);
-  lead.cidade = cityOf(lead.endereco);
-  lead.presenca = classifyPresence(lead.site);
-  lead.score = scoreLead(lead);
-  lead.prioridade = tierOf(lead.score);
-  lead.id = leadId(lead);
-  return lead;
+  });
 }
 
 /** Resposta da BrasilAPI (/api/cnpj/v1/{cnpj}) → campos do lead. */
@@ -345,6 +445,44 @@ function mapBrasilApiCnpj(d) {
     socios: socios.slice(0, 5).join(', '),
     email: (d.email || '').toLowerCase()
   };
+}
+
+/** Resposta da PageSpeed Insights API → nota e resumo da auditoria do site no celular. */
+function summarizePageSpeed(data) {
+  var lh = data && data.lighthouseResult;
+  if (!lh || !lh.categories) return {};
+  var cat = lh.categories;
+  var audits = lh.audits || {};
+  var perf = cat.performance && cat.performance.score != null ? Math.round(cat.performance.score * 100) : '';
+  var seo = cat.seo && cat.seo.score != null ? Math.round(cat.seo.score * 100) : '';
+  var partes = [];
+  if (perf !== '') partes.push('Celular: ' + perf + '/100');
+  var lcp = audits['largest-contentful-paint'];
+  if (lcp && lcp.numericValue) partes.push('carrega em ' + String((lcp.numericValue / 1000).toFixed(1)).replace('.', ',') + ' s');
+  if (seo !== '') partes.push('SEO ' + seo + '/100');
+  var finalUrl = lh.finalDisplayedUrl || lh.finalUrl || data.id || '';
+  if (/^http:\/\//i.test(finalUrl)) partes.push('sem HTTPS (cadeado)');
+  var vp = audits.viewport;
+  if (vp && vp.score === 0) partes.push('não se adapta ao celular');
+  return { siteNota: perf, auditoria: partes.join(' · ') };
+}
+
+/** Evento "messages.upsert" da Evolution API v2 → { numero, texto } (null se não for mensagem recebida). */
+function parseEvolutionWebhook(body) {
+  if (!body) return null;
+  var ev = String(body.event || '').toLowerCase().replace(/_/g, '.');
+  if (ev && ev !== 'messages.upsert') return null;
+  var data = Array.isArray(body.data) ? body.data[0] : body.data;
+  if (!data || !data.key || data.key.fromMe) return null;
+  var jid = String(data.key.remoteJidAlt || data.key.remoteJid || '');
+  if (/@g\.us$/.test(jid)) return null; // grupo
+  var numero = digits(jid.split('@')[0]);
+  var msg = data.message || {};
+  var texto = msg.conversation ||
+    (msg.extendedTextMessage && msg.extendedTextMessage.text) ||
+    (msg.imageMessage && msg.imageMessage.caption) || '';
+  if (!numero) return null;
+  return { numero: numero, texto: String(texto), id: String(data.key.id || '') };
 }
 
 // ---------------------------------------------------------------- extração de páginas
@@ -422,7 +560,7 @@ function siteUrl(baseUrl, slug) {
 
 /**
  * Página de demonstração (um arquivo HTML, sem dependências).
- * copy = { titulo, subtitulo, sobre, servicos[], chamada } — vem do Claude.
+ * copy = { titulo, subtitulo, sobre, servicos[], chamada }
  * opts = { empresa, seuNome, seuContato }
  */
 function renderDemoSite(lead, copy, opts) {
@@ -475,10 +613,10 @@ function renderDemoSite(lead, copy, opts) {
     '<section><h2>Onde estamos</h2><div class="info">' +
     (lead.endereco ? '<p>' + e(lead.endereco) + '</p>' : '') +
     (lead.telefone ? '<p>Telefone: ' + e(lead.telefone) + '</p>' : '') +
-    (lead.maps ? '<p><a href="' + e(lead.maps) + '">Ver no Google Maps</a></p>' : '') +
+    (lead.maps ? '<p><a href="' + e(lead.maps) + '">Ver no mapa</a></p>' : '') +
     '</div>' + (copy.chamada ? '<p>' + e(copy.chamada) + '</p>' : '') + cta + '</section>\n' +
     '<footer>Esta página é uma demonstração' + (autor ? ' feita por ' + e(autor) : '') +
     (opts.seuContato ? ' (' + e(opts.seuContato) + ')' : '') +
-    ' a partir de informações públicas da ficha no Google. Se for o responsável e quiser que ela seja removida, é só avisar.</footer>\n' +
+    ' a partir de informações públicas do negócio. Se for o responsável e quiser que ela seja removida, é só avisar.</footer>\n' +
     '</body>\n</html>\n';
 }
