@@ -1,0 +1,295 @@
+<title>Roteiros Quanto Sobra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: ferramenta de uso em celular. Cabeçalho curto, três abas (um vídeo por aba), cada aba com roteiro para gravar e prompt para copiar. */
+:root {
+  --bg: #F2F3F5;
+  --surface: #FFFFFF;
+  --ink: #15181D;
+  --muted: #566070;
+  --line: #D8DCE2;
+  --accent: #F2B300;
+  --accent-ink: #1B1500;
+  --ph-bg: #FFE9A6;
+  --ph-ink: #4A3600;
+  --cut: #B25B00;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101216; --surface: #181B21; --ink: #ECEEF1; --muted: #9AA3B0; --line: #2A2F38;
+    --ph-bg: #4A3A00; --ph-ink: #FFE9A6; --cut: #F0A04B; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101216; --surface: #181B21; --ink: #ECEEF1; --muted: #9AA3B0; --line: #2A2F38;
+  --ph-bg: #4A3A00; --ph-ink: #FFE9A6; --cut: #F0A04B; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: 1.7rem; font-weight: 700; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.lead { color: var(--muted); }
+.how { display: grid; gap: 8px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.how ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.legend { font-size: .9rem; color: var(--muted); }
+.ph { background: var(--ph-bg); color: var(--ph-ink); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tab {
+  font: inherit; text-align: left; cursor: pointer; padding: 10px 12px; border-radius: 10px; min-width: 0;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); display: grid; gap: 2px;
+}
+.tab .t { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; }
+.tab .n { font-size: .8rem; color: var(--muted); line-height: 1.25; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tab[aria-selected="true"] .n { color: var(--accent-ink); }
+.tab:focus-visible, .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; border: 0; border-radius: 8px;
+  padding: 9px 14px; background: var(--accent); color: var(--accent-ink);
+}
+.btn.small { padding: 6px 10px; font-size: .8rem; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.meta { display: grid; gap: 10px; }
+.meta-row { display: grid; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.meta-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.meta-label { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.meta-val { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.meta-val span { min-width: 0; overflow-wrap: anywhere; }
+.seg { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.seg:first-of-type { border-top: 0; padding-top: 0; }
+.seg .when { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); padding-top: 3px; }
+.seg .what { min-width: 0; }
+.seg .name { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; display: block; margin-bottom: 2px; }
+.seg .say { overflow-wrap: anywhere; }
+.cut { display: flex; align-items: center; gap: 10px; color: var(--cut); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 6px 0; }
+.cut::before, .cut::after { content: ""; flex: 1; border-top: 2px dashed var(--cut); }
+.cut span { text-align: center; }
+.prompt { margin: 0; padding: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-family: var(--font-mono); font-size: .8rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 520px; overflow-y: auto; }
+.todo { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.todo li { overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: 2px; }
+@media (max-width: 460px) {
+  h1 { font-size: 1.45rem; }
+  .seg { grid-template-columns: minmax(0, 1fr); }
+  .seg .when { padding-top: 0; }
+  .tab .t { font-size: 1.05rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <div class="eyebrow">Sexta, 4 de dezembro</div>
+    <h1>Roteiros e prompts dos 3 vídeos</h1>
+    <p class="lead">Série Quanto Sobra. Cada aba tem o texto para você gravar a narração e o prompt para a IA que gera o vídeo.</p>
+  </header>
+
+  <section class="how" aria-label="Como usar">
+    <h2>Como usar</h2>
+    <ol>
+      <li>Abra a aba do vídeo e toque em <strong>Copiar roteiro</strong>. Grave a narração lendo esse texto.</li>
+      <li>Preencha os campos destacados, como <span class="ph">[R$ ___]</span>, com os números do vídeo 1 antes de gravar.</li>
+      <li>Na IA de vídeo, anexe o áudio gravado e cole o prompt. Cada vídeo tem o seu.</li>
+    </ol>
+    <p class="legend">O prompt está em inglês porque as IAs de vídeo entendem melhor. Os textos que aparecem na tela estão em português, entre aspas.</p>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Vídeos" id="tabs"></div>
+  <div id="panel" class="panel" role="tabpanel" aria-live="polite"></div>
+</div>
+
+<script>
+var STYLE = "STYLE: stylized cartoon / comic-book illustration look, thick clean outlines, saturated warm colors (construction yellow, orange, steel blue), dramatic dusk and golden-hour lighting, subtle film grain. Vertical 9:16, 1080x1920. Smooth slow camera moves (push-in, parallax, gentle pan), a cut every 3 to 5 seconds. The same protagonist in every scene (consistent face, outfit and proportions). No photorealistic faces, no real brand logos, no watermarks.\n\nTEXT ON SCREEN: Brazilian Portuguese, exactly as written between quotes, bold condensed uppercase yellow letters with a thick black outline (same look as the channel thumbnails). Keep all text inside the safe area: leave the bottom 20% and the right edge free. Add word-by-word captions in Portuguese synced to the narration.\n\nAUDIO: use ONLY the narration audio file I attach (Brazilian Portuguese, my own voice). Do not generate any voice. Add soft, low-volume background music with no vocals. Change scenes in sync with the narration. The timestamps below are approximate: follow the real audio.\n\nSTRUCTURE: the first 3:00 must work as a standalone vertical video that ends on a clear call to action (it will also be cut as a Short). The video then continues with the detailed part.";
+
+var VIDEOS = [
+{
+  id: "v1", when: "12h", name: "Agregado parte 2",
+  titles: [
+    ["Título do vídeo longo", "CLT x Agregado x Caminhão próprio: quem sobra mais? (com os números de vocês)"],
+    ["Título do Short", "CLT paga 4 mil, agregado fatura 42 mil… quem sobra mais? 🚛"],
+    ["Comentário para fixar", "🚛 Você é CLT, agregado ou tem caminhão próprio? Comenta quanto SOBRA pra você no mês. Eu uso o seu número no próximo vídeo!"],
+    ["Produto Shopee", "Carregador veicular 24V ou suporte de celular para caminhão"]
+  ],
+  todo: [
+    "Preencha com os números do vídeo 1 do agregado: sobra do mês, diesel, pedágio, manutenção e pneus, seguro e parcela. Mantenha os mesmos valores para a parte 2 não contradizer a parte 1.",
+    "Os pisos de CLT (R$ 4.000 carreteiro, R$ 6.000 bitrem, R$ 7.000 nove eixos, R$ 3.500 truck) vieram de um comentário do Lucas. O R$ 10 mil de lucro e os R$ 4.500 e R$ 2.500 de motorista e ajudante vieram do comentário do Silva. No roteiro eles aparecem como falas de espectadores, não como dado confirmado.",
+    "O pacote CLT de R$ 5.100 é conta simples sobre R$ 4.000: 13º (R$ 333/mês) + férias com 1/3 (R$ 444/mês) + FGTS de 8% (R$ 320/mês). Não inclui hora extra nem diárias.",
+    "A última frase do roteiro cita a mini-escavadeira às 21h30. Apague se não for postar o vídeo 3."
+  ],
+  script: [
+    {t:"0:00", n:"Gancho", s:"CLT de carreteiro paga 4 mil por mês. O agregado fatura 42 mil. Então, quem sobra mais no fim do mês?"},
+    {t:"0:04", n:"Abertura", s:"Fala, pessoal. No vídeo do caminhoneiro agregado, que fatura 42 mil de frete por mês, os comentários pegaram fogo. Teve gente dizendo que agregado não compensa. Teve gente dizendo que CLT a vida inteira é melhor. E teve até dono de caminhão dizendo que tira 10 mil de lucro. Então eu juntei os números de vocês e comparei os três caminhos: CLT, agregado e caminhão próprio."},
+    {t:"0:30", n:"CLT", s:"Começando pelo CLT. O Lucas, aqui nos comentários, deu os pisos que ele considera justos: carreteiro 4 mil, bitrem 6 mil, nove eixos 7 mil e truck 3 mil e 500. Vamos pegar o carreteiro, 4 mil. Só que CLT não é só salário. Tem décimo terceiro, férias com um terço e FGTS. Somando tudo, esses 4 mil viram, na prática, uns 5 mil e 100 por mês. E o CLT não paga diesel, não paga pneu, não paga parcela. Caminhão quebrou? O problema é da empresa."},
+    {t:"1:10", n:"Agregado", s:"Agora o agregado. Fatura 42 mil de frete. Parece muito, né? Só que daí saem diesel, pedágio, manutenção, pneu, seguro e a parcela do caminhão. No primeiro vídeo, a conta fechou em [R$ ___ DE SOBRA, DO VÍDEO 1] por mês. E os comentários mostraram um detalhe: o agregado só ganha quando o caminhão está rodando. Caminhão parado? A parcela continua. Foi isso que o Lucas apontou: pra ele, agregado não dá a liberdade de escolher o próprio frete."},
+    {t:"2:05", n:"Próprio", s:"E o caminhão próprio? O Silva contou que tem um baú refrigerado. Paga 4 mil e 500 pro motorista e 2 mil e 500 pro ajudante, trabalha de segunda a sexta e diz que sobram 10 mil de lucro. Mas repara no detalhe que ele mesmo falou: sem prestação do caminhão. Ou seja, o caminhão já está pago. 10 mil com caminhão quitado é bem diferente de 10 mil com a parcela rodando junto."},
+    {t:"2:45", n:"Veredito e pergunta", s:"Resumindo: CLT é segurança, uns 5 mil e 100 por mês no pacote. Agregado pode sobrar mais, mas o risco é todo seu. E o próprio, quitado, é onde o dinheiro aparece, só que depois de pagar o caminhão. E você, qual escolheria? CLT, agregado ou próprio? Responde nos comentários. A conta linha por linha está no vídeo completo, link fixado."},
+    {cut:"Corte do Short aqui, perto de 3:00. O vídeo longo continua."},
+    {t:"3:00", n:"CLT linha por linha", s:"Agora vamos linha por linha. CLT, salário de 4 mil. Décimo terceiro: 333 reais por mês. Férias com um terço: 444 reais por mês. FGTS: 320 reais por mês. Total: perto de 5 mil e 100."},
+    {t:"3:35", n:"Agregado linha por linha", s:"Agregado. Frete de 42 mil. Diesel: [R$ ___]. Pedágio: [R$ ___]. Manutenção e pneus: [R$ ___]. Seguro: [R$ ___]. Parcela do caminhão: [R$ ___]. Sobra: [R$ ___]. São os mesmos números do primeiro vídeo, pra ficar igual."},
+    {t:"4:10", n:"Próprio quitado", s:"Próprio quitado, o caso do Silva. Só de motorista e ajudante, são 7 mil por mês. Pra sobrar 10 mil depois disso, o frete bruto precisa ser bem alto. Eu não sei o faturamento dele, então fica a pergunta pro Silva: quanto é o frete bruto por mês? Me conta aqui que eu coloco na conta."},
+    {t:"4:35", n:"Regra e checklist", s:"Antes de largar a CLT, três perguntas. Um: tenho reserva pra pagar três meses de parcela se faltar frete? Dois: tenho frete garantido ou vivo de frete avulso? Três: o caminhão é meu ou é do banco? E a regra de ouro: compare a SOBRA do agregado com o PACOTE do CLT. Nunca o faturamento com o salário."},
+    {t:"5:05", n:"Encerramento", s:"Comenta aí: você é CLT, agregado ou tem caminhão próprio? Quanto sobra pra você? Eu uso o seu número no próximo vídeo. E hoje à noite, às 21h30, tem a conta da mini-escavadeira. Até lá."}
+  ],
+  prompt: STYLE + "\n\nPROTAGONIST: Brazilian truck driver, about 40, short dark hair, light stubble, white cap, gray work shirt. Setting: a white carreta (semi-trailer truck) on a highway at dusk, truck yards and gas stations.\n\nSCENES\n\n0:00-0:04 HOOK. Close-up of the driver in front of the big white truck at dusk. Two big numbers slam in, left and right: \"CLT: R$ 4.000\" and \"AGREGADO: R$ 42.000\". Then a big center text: \"QUEM SOBRA MAIS?\".\n\n0:04-0:30 COMMENTS. Montage of comment bubbles (generic usernames, no real names) flying over a highway at sunset: \"AGREGADO NÃO COMPENSA\", \"CLT A VIDA INTEIRA\", \"TIRO 10 MIL DE LUCRO\". Then the road forks into three signposts: \"CLT\", \"AGREGADO\", \"PRÓPRIO\".\n\n0:30-1:10 CLT. The driver in a company uniform in a transport company yard. A payslip graphic builds line by line: \"SALÁRIO R$ 4.000\", \"13º + FÉRIAS + 1/3\", \"FGTS\", then \"≈ R$ 5.100 POR MÊS\". Small tags: \"CARRETEIRO R$ 4.000\", \"BITREM R$ 6.000\", \"9 EIXOS R$ 7.000\", \"TRUCK R$ 3.500\". A mechanic fixes a broken truck while the driver relaxes: \"QUEBROU? PROBLEMA DA EMPRESA\".\n\n1:10-2:05 AGREGADO. The truck on the highway, big text \"R$ 42.000 DE FRETE\". Cost items fall off the truck like coins: \"DIESEL\", \"PEDÁGIO\", \"MANUTENÇÃO\", \"PNEUS\", \"SEGURO\", \"PARCELA\". Then the truck parked and idle in a yard with the text \"PARADO = PARCELA CONTINUA\". Final card: \"SOBRA: R$ ___\" (I will replace the blank with the real number).\n\n2:05-2:45 PRÓPRIO. A refrigerated box truck (baú refrigerado) at a distribution center, a driver and a helper loading it. Counters: \"MOTORISTA R$ 4.500\", \"AJUDANTE R$ 2.500\", \"SEGUNDA A SEXTA\". A stamp: \"CAMINHÃO QUITADO\". Text: \"LUCRO R$ 10.000 (SEGUNDO UM ESPECTADOR)\".\n\n2:45-3:00 VERDICT AND CTA. Three doors side by side: \"CLT ≈ R$ 5.100\", \"AGREGADO: RISCO SEU\", \"PRÓPRIO QUITADO\". Then a call-to-action card: \"CLT, AGREGADO OU PRÓPRIO? COMENTA 👇\" and \"VÍDEO COMPLETO: LINK FIXADO\".\n\n3:00-3:35 CLT BREAKDOWN. Animated table: \"SALÁRIO R$ 4.000\", \"13º R$ 333/MÊS\", \"FÉRIAS + 1/3 R$ 444/MÊS\", \"FGTS R$ 320/MÊS\", \"TOTAL ≈ R$ 5.100\".\n\n3:35-4:10 AGREGADO BREAKDOWN. Table with these lines (I will fill the blanks): \"FRETE R$ 42.000\", \"DIESEL R$ ___\", \"PEDÁGIO R$ ___\", \"MANUTENÇÃO + PNEUS R$ ___\", \"SEGURO R$ ___\", \"PARCELA R$ ___\", \"SOBRA R$ ___\".\n\n4:10-4:35 PRÓPRIO QUITADO. The refrigerated truck again. \"MOTORISTA + AJUDANTE = R$ 7.000\". A big question mark over \"FRETE BRUTO = ?\".\n\n4:35-5:05 CHECKLIST. Three icons: \"RESERVA PARA 3 PARCELAS?\", \"FRETE GARANTIDO?\", \"CAMINHÃO É MEU OU DO BANCO?\". Then a golden banner: \"COMPARE A SOBRA COM O PACOTE CLT\".\n\n5:05-END END CARD. \"CLT, AGREGADO OU PRÓPRIO? QUANTO SOBRA PRA VOCÊ?\" and below it \"HOJE 21H30: MINI-ESCAVADEIRA\"."
+},
+{
+  id: "v2", when: "18h", name: "Retroescavadeira parte 2",
+  titles: [
+    ["Título do vídeo longo", "Retroescavadeira: vocês disseram que errei. Refiz a conta com os SEUS números"],
+    ["Título do Short", "Retro faz 28 mil livre de diesel… ou só dá prejuízo? Os dois estão certos 🚜"],
+    ["Comentário para fixar", "🚜 Tem retro? Quanto SOBRA pra você no mês, de verdade? Comenta o número que eu uso no próximo vídeo!"],
+    ["Produto Shopee", "Luva de proteção ou protetor auricular"]
+  ],
+  todo: [
+    "Preencha com os números do vídeo 1 da retroescavadeira: a parcela da máquina e a sobra que você mostrou lá. Use os mesmos valores.",
+    "Os R$ 28 mil (Robson, RS, máquina usada de 2013), R$ 17 mil (Emerson, operador, máquina nova), pneu de R$ 5.200 (Cícero), operador de R$ 6 a 7 mil em Balneário Camboriú (Khoren) e o deslocamento cobrado (Alexsandro) são relatos de comentários. O roteiro os apresenta como falas de espectadores.",
+    "A faixa de R$ 180 a R$ 450 por hora com operador vem de uma matéria de 2026 sobre retroescavadeira: https://monitordomercado.com.br/economia-2/404595-quanto-um-operador-de-retroescavadeira-cobra-por-diaria-e-por-que-uma-maquina-parada-no-terreno-pode-fazer-o-custo-da-obra-disparar-em-poucas-horas/",
+    "O roteiro cita mais de 79 mil visualizações do vídeo 1 no TikTok. Atualize se o número mudou.",
+    "A conta de R$ 2.500 vem de R$ 7.000 menos os R$ 4.500 que você usou para o operador no vídeo 1. Se usou outro valor, ajuste."
+  ],
+  script: [
+    {t:"0:00", n:"Gancho", s:"Um seguidor disse que a retroescavadeira dá 28 mil por mês livre de diesel. Outro disse que só deu prejuízo. Os dois estão certos. Deixa eu te mostrar por quê."},
+    {t:"0:06", n:"Abertura", s:"Fala, pessoal. O vídeo da retroescavadeira passou de 79 mil visualizações e vocês, donos e operadores, vieram contestar. Disseram que 230 reais a hora não é a realidade e que operador bom custa mais que 4 mil e 500. Então hoje eu refaço a conta com os números de vocês."},
+    {t:"0:30", n:"Robson, do RS", s:"Primeiro, o Robson, do Rio Grande do Sul. Ele trabalha com uma retro usada, de 2013, bem cuidada. Segundo ele, a máquina faz 28 mil por mês livre do diesel. E o conselho dele vale ouro: na compra de uma usada, o que importa é o histórico de manutenção. Máquina usada costuma ter parcela menor, às vezes nenhuma. Por isso a sobra dela tende a ser bem maior."},
+    {t:"1:00", n:"Emerson, operador", s:"Agora o Emerson, operador. Onde ele trabalha, a máquina é nova e rende 17 mil por mês, também livre de diesel, com, palavras dele, zero dor de cabeça. Só que máquina nova costuma vir com parcela alta. 17 mil, menos a parcela de [R$ ___, DO VÍDEO 1], sobra [R$ ___]."},
+    {t:"1:30", n:"O outro lado", s:"E tem o outro lado. O William teve retroescavadeira e só deu prejuízo. Hoje trabalha registrado e diz que dorme melhor. O Geovane explicou o motivo: na terraplanagem, quando tem serviço é uma beleza, e quando não tem, leva fumo. Máquina parada continua com parcela, seguro e manutenção."},
+    {t:"2:00", n:"Custos que vocês lembraram", s:"Agora os custos escondidos que vocês lembraram. O Cícero pagou 5 mil e 200 num pneu, e o pneu novo estourou. O Alexsandro lembrou que o deslocamento é cobrado, porque o horímetro roda na ida e na volta. O Wilsom disse que, sem caminhão basculante ou rampa, você paga prancha toda vez. Sobre o operador, eu usei 4 mil e 500. O Khoren disse que em Balneário Camboriú operador bom não sai por menos de 6 a 7 mil. Só nisso, a sobra cai até 2 mil e 500 por mês."},
+    {t:"2:30", n:"A hora de 230 reais", s:"E as 230 reais por hora? Uma matéria de 2026 aponta de 180 a 450 reais por hora, com operador, dependendo da máquina e do deslocamento. Então 230 está dentro da faixa, mas quem manda é a sua região."},
+    {t:"2:45", n:"Veredito e pergunta", s:"Resumindo: usada, quitada e com serviço todo mês, sobra muito. Nova, financiada e com serviço irregular, pode virar prejuízo. A sobra da retro depende de três coisas: quanto você pagou, quanto você roda e quanto custa o operador. E você, tem retro? Quanto sobra pra você? Comenta o número que eu uso no próximo vídeo. A conta completa está no vídeo completo, link fixado."},
+    {cut:"Corte do Short aqui, perto de 3:00. O vídeo longo continua."},
+    {t:"3:00", n:"Três cenários lado a lado", s:"Agora lado a lado. Cenário um: máquina usada e quitada, como a do Robson. Faturamento de 28 mil, livre de diesel. Sem parcela, sobra a maior parte. Cenário dois: máquina nova e financiada, como a do Emerson. Faturamento de 17 mil, menos a parcela de [R$ ___], sobra [R$ ___]. Cenário três: máquina parada. Faturamento zero, e a parcela, o seguro e a manutenção continuam. Um dia parado custa [R$ ___, PARCELA + SEGURO DIVIDIDOS POR 30]."},
+    {t:"4:00", n:"Antes de comprar", s:"Antes de comprar uma retroescavadeira, quatro perguntas. Um: qual o horímetro e o histórico de manutenção? Dois: quanto custa um dia parado? Três: tenho caminhão, rampa ou prancha, ou vou pagar transporte toda vez? Quatro: tenho reserva pra um pneu, que pode custar 5 mil?"},
+    {t:"4:35", n:"Encerramento", s:"Comenta aí: tem retro? Quanto sobra pra você, de verdade? Manda o número que eu uso no próximo vídeo. E se você é operador, me conta quanto paga a hora na sua região."}
+  ],
+  prompt: STYLE + "\n\nPROTAGONIST: Brazilian man, about 40, short dark hair, light stubble, orange hi-vis vest over a gray t-shirt, white hard hat. Setting: a muddy construction site at golden hour with a yellow backhoe loader (generic, no brand logos).\n\nSCENES\n\n0:00-0:06 HOOK. The protagonist stands in front of the yellow backhoe loader. Big text: \"R$ 28.000 LIVRE DE DIESEL?\". It splits in two, and the other half reads \"OU PREJUÍZO?\".\n\n0:06-0:30 COMMENTS. Comment bubbles (generic usernames, no real names) float around the backhoe: \"230 POR HORA? NÃO É A REALIDADE\", \"OPERADOR CUSTA MAIS DE 4.500\". A stamp: \"79 MIL VIEWS\". The protagonist pulls out a calculator. Text: \"REFIZ A CONTA COM OS SEUS NÚMEROS\".\n\n0:30-1:00 ROBSON, RS. A stylized map of Brazil highlights Rio Grande do Sul. A well-kept used backhoe from 2013 works on a trench. Text: \"RS · RETRO USADA 2013 · R$ 28.000/MÊS LIVRE DE DIESEL\". A magnifying glass over a maintenance logbook: \"HISTÓRICO DE MANUTENÇÃO\".\n\n1:00-1:30 EMERSON, OPERATOR. A shiny new backhoe with a young operator in the cab. Text: \"NOVA · R$ 17.000/MÊS LIVRE DE DIESEL · ZERO DOR DE CABEÇA\". A big price tag drops in: \"- PARCELA R$ ___\" and then \"SOBRA R$ ___\" (I will replace the blanks).\n\n1:30-2:00 THE OTHER SIDE. The backhoe parked and idle in a rainy yard at dusk. Floating invoices: \"PARCELA\", \"SEGURO\", \"MANUTENÇÃO\". Text: \"PARADA = PREJUÍZO\". A man in work clothes puts his hard hat in a locker and holds a payslip: \"REGISTRADO\".\n\n2:00-2:30 HIDDEN COSTS. A burst tire: \"PNEU R$ 5.200 (O NOVO ESTOUROU)\". A route line on a map: \"DESLOCAMENTO: O HORÍMETRO RODA NA IDA E NA VOLTA\". A flatbed trailer: \"SEM RAMPA = PRANCHA TODA VEZ\". A salary counter that goes from \"OPERADOR R$ 4.500\" to \"R$ 7.000\" with \"- R$ 2.500 NA SOBRA\".\n\n2:30-2:45 HOURLY RATE. A price board: \"HORA COM OPERADOR: R$ 180 A R$ 450\", with a marker at \"R$ 230\". Small label: \"MATÉRIA DE 2026\".\n\n2:45-3:00 VERDICT AND CTA. Three cards: \"USADA + QUITADA = SOBRA MUITO\", \"NOVA + FINANCIADA + POUCO SERVIÇO = PREJUÍZO\", \"SOBRA DEPENDE: QUANTO PAGOU · QUANTO RODA · CUSTO DO OPERADOR\". Then a call-to-action card: \"TEM RETRO? QUANTO SOBRA PRA VOCÊ? COMENTA 👇\" and \"VÍDEO COMPLETO: LINK FIXADO\".\n\n3:00-4:00 THREE SCENARIOS. Three columns side by side: \"USADA + QUITADA · R$ 28.000\", \"NOVA + FINANCIADA · R$ 17.000 - PARCELA R$ ___\", \"PARADA · R$ 0 + PARCELA + SEGURO\". Under the third: \"UM DIA PARADO: R$ ___\".\n\n4:00-4:35 CHECKLIST. Four icons: \"HORÍMETRO E MANUTENÇÃO?\", \"QUANTO CUSTA UM DIA PARADO?\", \"TENHO RAMPA OU PRANCHA?\", \"RESERVA PARA UM PNEU DE R$ 5.000?\".\n\n4:35-END END CARD. \"TEM RETRO? QUANTO SOBRA PRA VOCÊ?\" and \"OPERADOR? QUANTO PAGA A HORA NA SUA REGIÃO?\"."
+},
+{
+  id: "v3", when: "21h30", name: "Mini-escavadeira",
+  titles: [
+    ["Título do vídeo longo", "Dono de mini-escavadeira: quanto sobra de verdade? (aluguel x serviço com operador)"],
+    ["Título do Short", "Mini-escavadeira fatura 16 mil e sobra só 1.200? A conta real 🚜"],
+    ["Comentário para fixar", "🚜 Quanto você cobra a hora ou a diária da mini-escavadeira na sua região? Comenta que eu comparo na próxima conta!"],
+    ["Produto Shopee", "Óculos de proteção ou protetor auricular"]
+  ],
+  todo: [
+    "Todos os números deste vídeo são estimativas minhas para mostrar a lógica da conta. Confirme com 2 ou 3 locadoras e com o seu banco antes de gravar, e troque no roteiro e no prompt se mudar.",
+    "Diária de R$ 300: anúncios de locação que achei ficam entre R$ 220 e R$ 300.",
+    "Hora de R$ 180 com operador: a referência de 2026 que achei é para retroescavadeira (R$ 180 a R$ 450 por hora). Mini-escavadeira costuma cobrar menos, então R$ 180 é a parte de baixo da faixa.",
+    "Parcela de R$ 4.400: máquina usada de R$ 160 mil, financiada em 60 meses a 1,8% ao mês. Ajuste à taxa real do seu banco.",
+    "Manutenção de R$ 1.200 (aluguel seco) e R$ 1.500 (com mais uso), seguro de R$ 400, diesel de 5 litros por hora a R$ 6 o litro (90 horas = R$ 2.700), prancha e deslocamento de R$ 1.500 e operador de R$ 4.500 (o mesmo do vídeo da retro) são premissas minhas.",
+    "Contas conferidas: aluguel seco 20 dias = R$ 6.000 contra custo de R$ 6.000 (sobra zero); serviço com operador = R$ 16.200 menos R$ 15.000 (sobra R$ 1.200); dono operando = R$ 5.700; quitada = R$ 10.100."
+  ],
+  script: [
+    {t:"0:00", n:"Gancho", s:"Mini-escavadeira fatura 16 mil e sobra só 1.200. A mesma máquina pode sobrar 10 mil. O que muda?"},
+    {t:"0:06", n:"Abertura", s:"Fala, pessoal. Depois da retroescavadeira e da caçamba, hoje é a vez da mini-escavadeira. E aqui a conta depende de COMO você vende a máquina: alugar seca, ou vender serviço com operador. Os números de hoje são estimativas pra mostrar a lógica. Confirme na sua região antes de investir."},
+    {t:"0:30", n:"Jeito 1: aluguel seco", s:"Jeito 1: aluguel seco, sem operador. Nos anúncios de locação que achei, a diária da mini-escavadeira fica entre 220 e 300 reais. Vou usar 300. Se alugar 20 dias no mês, e isso já é otimista, são 6 mil reais. Agora o custo. Imagina uma máquina usada de 160 mil reais, financiada em 60 meses, com juros de 1,8% ao mês. A parcela fica perto de 4 mil e 400. Mais manutenção, uns 1.200, e seguro, uns 400. Total: 6 mil. Sobra: zero. E se alugar só 18 dias, dá prejuízo."},
+    {t:"1:30", n:"Jeito 2: serviço com operador", s:"Jeito 2: serviço com operador. Achei que uma retroescavadeira com operador sai de 180 a 450 reais por hora. Mini-escavadeira costuma cobrar menos. Vou usar 180. Seis horas por dia, 15 dias no mês: 16 mil e 200 reais de faturamento. Custos: parcela, 4 mil e 400. Manutenção, que sobe com o uso, 1.500. Seguro, 400. Diesel: 90 horas, cinco litros por hora, a 6 reais o litro, 2 mil e 700. Prancha e deslocamento, 1.500. E o operador: 4 mil e 500, o mesmo da retroescavadeira. Total: 15 mil. Sobra: 1.200."},
+    {t:"2:25", n:"O que muda tudo", s:"Agora o que muda tudo. Se o dono opera a máquina, some o salário do operador: a sobra vai pra 5 mil e 700. E se a máquina já está quitada, some também a parcela: sobram 10 mil e 100 por mês. Mesma máquina. Mesmo serviço. A diferença é quem opera e quem paga a parcela."},
+    {t:"2:45", n:"Veredito e pergunta", s:"Resumindo: aluguel seco com máquina financiada empata. Serviço com operador contratado sobra pouco. Dono operando, máquina quitada, aí sim aparece o dinheiro. E cada dia de serviço a menos tira mais de mil reais do faturamento. Você teria uma mini-escavadeira? Quanto você cobra a hora na sua região? Comenta aí. A conta linha por linha está no vídeo completo, link fixado."},
+    {cut:"Corte do Short aqui, perto de 3:00. O vídeo longo continua."},
+    {t:"3:00", n:"Linha por linha", s:"Linha por linha, jeito 2. Faturamento: 180 reais, vezes 6 horas, vezes 15 dias: 16 mil e 200. Custos: parcela 4.400, manutenção 1.500, seguro 400, diesel 2.700, prancha 1.500, operador 4.500. Total: 15 mil. Sobra: 1.200."},
+    {t:"3:35", n:"O peso dos dias", s:"E o que mais pesa é o número de dias de serviço. Com 10 dias em vez de 15, o faturamento cai pra 10 mil e 800. A parcela, o seguro e o operador continuam iguais. Aí a sobra fica no vermelho."},
+    {t:"4:05", n:"Antes de comprar", s:"Antes de comprar, quatro perguntas. Um: tenho serviço garantido pra pelo menos 15 dias por mês? Dois: vou operar eu mesmo ou contratar? Três: quanto custa a parcela, e o que acontece se eu ficar uma semana parado? Quatro: tenho como levar a máquina até a obra, ou vou pagar prancha toda vez?"},
+    {t:"4:40", n:"Encerramento", s:"Comenta quanto você cobra a hora ou a diária da mini-escavadeira na sua região. Eu comparo com a minha conta no próximo vídeo. E se quiser a parte 2 da retroescavadeira ou da caçamba, é só pedir."}
+  ],
+  prompt: STYLE + "\n\nPROTAGONIST: Brazilian man, about 40, short dark hair, light stubble, orange hi-vis vest over a gray t-shirt, white hard hat. Setting: a residential construction site with a yellow mini excavator (compact, generic, no brand logos) at golden hour.\n\nSCENES\n\n0:00-0:06 HOOK. The protagonist stands beside the yellow mini excavator. Big text: \"FATURA R$ 16.000 → SOBRA R$ 1.200\". Then it flips to \"OU SOBRA R$ 10.100?\".\n\n0:06-0:30 TWO PATHS. A signpost with two arrows: \"ALUGAR SECA\" and \"SERVIÇO COM OPERADOR\". Lower third that stays on screen: \"NÚMEROS ESTIMADOS · CONFIRME NA SUA REGIÃO\".\n\n0:30-1:30 DRY RENTAL. The mini excavator parked in a yard with a price tag: \"DIÁRIA R$ 300 (ANÚNCIOS: R$ 220 A R$ 300)\". A calendar with 20 days highlighted, then \"R$ 6.000\". A cost list builds: \"PARCELA R$ 4.400 (MÁQUINA R$ 160 MIL · 60X · 1,8% A.M.)\", \"MANUTENÇÃO R$ 1.200\", \"SEGURO R$ 400\", then \"TOTAL R$ 6.000\" and a big \"SOBRA: R$ 0\". The calendar changes to 18 days and a red \"PREJUÍZO\" stamp appears.\n\n1:30-2:25 SERVICE WITH OPERATOR. The mini excavator digs a trench with an operator in the cab. A counter: \"R$ 180/HORA × 6H × 15 DIAS = R$ 16.200\". The cost list builds: \"PARCELA 4.400\", \"MANUTENÇÃO 1.500\", \"SEGURO 400\", \"DIESEL 2.700\", \"PRANCHA 1.500\", \"OPERADOR 4.500\", then \"TOTAL R$ 15.000\" and \"SOBRA R$ 1.200\".\n\n2:25-2:45 WHAT CHANGES. The protagonist climbs into the cab himself. The operator salary tag disappears: \"DONO OPERA → SOBRA R$ 5.700\". A loan paper gets stamped \"QUITADA\" and the last number grows: \"SOBRA R$ 10.100\".\n\n2:45-3:00 VERDICT AND CTA. Text: \"1 DIA A MENOS = - R$ 1.080 DE FATURAMENTO\". Then a call-to-action card: \"QUANTO VOCÊ COBRA A HORA NA SUA REGIÃO? COMENTA 👇\" and \"VÍDEO COMPLETO: LINK FIXADO\".\n\n3:00-3:35 LINE BY LINE. An animated table for the service model: \"R$ 180 × 6H × 15 DIAS = R$ 16.200\" and the six costs, ending in \"TOTAL R$ 15.000\" and \"SOBRA R$ 1.200\".\n\n3:35-4:05 WEIGHT OF THE DAYS. Two bars side by side: \"15 DIAS · R$ 16.200\" in yellow and \"10 DIAS · R$ 10.800\" in red. Under the red one: \"PARCELA + SEGURO + OPERADOR CONTINUAM\" and \"SOBRA NO VERMELHO\".\n\n4:05-4:40 CHECKLIST. Four icons: \"SERVIÇO PARA 15 DIAS POR MÊS?\", \"VOU OPERAR OU CONTRATAR?\", \"E SE FICAR 1 SEMANA PARADO?\", \"COMO LEVO A MÁQUINA? PRANCHA?\".\n\n4:40-END END CARD. \"QUANTO VOCÊ COBRA A HORA OU A DIÁRIA NA SUA REGIÃO?\" and \"PEDE A PARTE 2 DA RETRO OU DA CAÇAMBA\"."
+}
+];
+
+function esc(s){ return s; }
+function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+function withPlaceholders(parent, text){
+  var parts = text.split(/(\[[^\]]+\])/);
+  for (var i=0;i<parts.length;i++){
+    if(!parts[i]) continue;
+    if(parts[i].charAt(0)==="[" && parts[i].slice(-1)==="]"){ parent.appendChild(el("span","ph",parts[i])); }
+    else parent.appendChild(document.createTextNode(parts[i]));
+  }
+}
+function copyText(text, btn, label){
+  function done(){ var old=label; btn.textContent="Copiado"; setTimeout(function(){ btn.textContent=old; },1800); }
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ btn.textContent="Selecione e copie"; }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, fallback); } else fallback();
+}
+function spokenText(v){
+  var out=[]; v.script.forEach(function(s){ if(s.s) out.push(s.s); }); return out.join("\n\n");
+}
+function renderPanel(v){
+  var panel=document.getElementById("panel"); panel.textContent="";
+
+  var meta=el("section","card");
+  var mh=el("div","card-head"); mh.appendChild(el("h2",null,v.when+" · "+v.name)); meta.appendChild(mh);
+  var m=el("div","meta");
+  v.titles.forEach(function(r){
+    var row=el("div","meta-row"); row.appendChild(el("div","meta-label",r[0]));
+    var val=el("div","meta-val"); val.appendChild(el("span",null,r[1]));
+    if(r[0]!=="Produto Shopee"){ var b=el("button","btn small ghost","Copiar"); b.type="button"; b.addEventListener("click",function(){ copyText(r[1],b,"Copiar"); }); val.appendChild(b); }
+    row.appendChild(val); m.appendChild(row);
+  });
+  meta.appendChild(m); panel.appendChild(meta);
+
+  var todo=el("section","card"); todo.appendChild(el("h3",null,"Confira antes de gravar"));
+  var ul=el("ul","todo"); v.todo.forEach(function(t){ var li=el("li"); li.textContent=t; ul.appendChild(li); });
+  todo.appendChild(ul); panel.appendChild(todo);
+
+  var sc=el("section","card");
+  var sh=el("div","card-head"); sh.appendChild(el("h2",null,"1. Roteiro para gravar"));
+  var cb=el("button","btn","Copiar roteiro"); cb.type="button"; cb.addEventListener("click",function(){ copyText(spokenText(v),cb,"Copiar roteiro"); });
+  sh.appendChild(cb); sc.appendChild(sh);
+  v.script.forEach(function(s){
+    if(s.cut){ var c=el("div","cut"); c.appendChild(el("span",null,s.cut)); sc.appendChild(c); return; }
+    var row=el("div","seg"); row.appendChild(el("div","when",s.t));
+    var w=el("div","what"); w.appendChild(el("span","name",s.n)); var say=el("p","say"); withPlaceholders(say,s.s); w.appendChild(say);
+    row.appendChild(w); sc.appendChild(row);
+  });
+  panel.appendChild(sc);
+
+  var pc=el("section","card");
+  var ph=el("div","card-head"); ph.appendChild(el("h2",null,"2. Prompt para a IA de vídeo"));
+  var pb=el("button","btn","Copiar prompt"); pb.type="button"; pb.addEventListener("click",function(){ copyText(v.prompt,pb,"Copiar prompt"); });
+  ph.appendChild(pb); pc.appendChild(ph);
+  pc.appendChild(el("p","legend","Anexe o áudio gravado e cole este texto. Troque os campos ___ pelos números reais antes de colar."));
+  var pre=el("pre","prompt"); pre.textContent=v.prompt; pc.appendChild(pre);
+  panel.appendChild(pc);
+}
+function select(i){
+  var tabs=document.querySelectorAll(".tab");
+  tabs.forEach(function(t,j){ t.setAttribute("aria-selected", j===i ? "true":"false"); });
+  renderPanel(VIDEOS[i]);
+  try{ history.replaceState(null,"","#"+VIDEOS[i].id); }catch(e){}
+}
+(function(){
+  var tabs=document.getElementById("tabs");
+  VIDEOS.forEach(function(v,i){
+    var b=el("button","tab"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected","false");
+    b.appendChild(el("span","t",v.when)); b.appendChild(el("span","n",v.name));
+    b.addEventListener("click",function(){ select(i); });
+    tabs.appendChild(b);
+  });
+  var start=0; var h=(location.hash||"").replace("#","");
+  VIDEOS.forEach(function(v,i){ if(v.id===h) start=i; });
+  select(start);
+})();
+</script>
