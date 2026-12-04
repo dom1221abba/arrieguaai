@@ -1,0 +1,7 @@
+<?svml using="@hypit/markup/run@1"?>
+<svrun version="1">
+  <author source="./estilo.svml"/>
+  <target output="personagens.image"/>
+  <target output="cena01.image"/>
+  <target output="cena08.image"/>
+</svrun>

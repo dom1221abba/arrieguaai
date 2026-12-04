@@ -1,0 +1,46 @@
+<?svml using="@hypit/markup@1"?>
+<svml>
+  <import as="text" from="@hypit/text@1"/>
+  <import as="gpt" from="@hypit/gpt-image@1"/>
+
+  <text:Value id="personagens-prompt">
+    Character reference sheet for an animated Brazilian story video, vertical layout, plain warm-grey background.
+    Style: hand-drawn digital comic illustration with clean black ink outlines, soft cel shading, slightly muted
+    realistic colors, detailed backgrounds when present, expressive simple faces with small dark eyes.
+    Top half: the protagonist, a Brazilian delivery driver around 30 years old, slim, short messy black hair under a
+    dark-grey cap, tired but determined expression, wearing a plain orange reflective safety vest with no logo over a
+    grey t-shirt, dark jeans and sneakers. Shown full body front view and a three-quarter view.
+    Bottom half: Seu Jair, a 58-year-old Brazilian former taxi driver, stocky, grey hair, thick grey moustache,
+    kind weathered face, wearing a faded navy polo shirt and beige trousers. Shown full body front view and a
+    three-quarter view.
+    No text, no brand names, no logos anywhere.
+  </text:Value>
+  <gpt:Image id="personagens" prompt={personagens-prompt} aspect-ratio="9:16" resolution="1K"/>
+
+  <text:Value id="cena01-prompt">
+    Vertical frame from an animated Brazilian story video. Style: hand-drawn digital comic illustration with clean
+    black ink outlines, soft cel shading, slightly muted realistic colors, moody night lighting, detailed background.
+    The delivery driver from the reference sheet sits behind the wheel of a small white hatchback car at night,
+    seen from the passenger side, his face lit by the glow of a phone mounted on the dashboard showing a map.
+    The back seat and passenger seat are piled high with plain brown cardboard boxes and taped packages.
+    Through the windshield, a quiet Brazilian residential street with apartment buildings and orange street lights.
+    He looks exhausted. Leave the top fifth of the frame calm and dark for on-screen text.
+    No text, no brand names, no logos anywhere.
+  </text:Value>
+  <gpt:Image id="cena01" prompt={cena01-prompt} aspect-ratio="9:16" resolution="1K">
+    <gpt:Reference image={personagens.image}/>
+  </gpt:Image>
+
+  <text:Value id="cena08-prompt">
+    Vertical frame from an animated Brazilian story video. Style: hand-drawn digital comic illustration with clean
+    black ink outlines, soft cel shading, slightly muted realistic colors, early morning light, detailed background.
+    Inside a large logistics warehouse at 7 a.m.: long rows of shelves with brown cardboard boxes, several small cars
+    being loaded with packages. In the foreground Seu Jair from the reference sheet leans against a white hatchback,
+    pointing at a paper route list and teaching the young delivery driver from the reference sheet, who listens
+    holding a box. Warm, friendly mentor moment. Leave the top fifth of the frame simple for on-screen text.
+    No text, no brand names, no logos anywhere.
+  </text:Value>
+  <gpt:Image id="cena08" prompt={cena08-prompt} aspect-ratio="9:16" resolution="1K">
+    <gpt:Reference image={personagens.image}/>
+  </gpt:Image>
+</svml>
