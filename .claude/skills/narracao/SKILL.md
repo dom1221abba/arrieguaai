@@ -94,7 +94,28 @@ Ao preparar texto para TTS:
 - Escreva números, siglas e termos técnicos por extenso como devem soar.
 - Divida textos longos em blocos de 1–3 parágrafos para gerar e juntar o áudio.
 
-## 8. Formato da entrega
+## 8. Gerar o áudio (narrar de verdade)
+
+O repositório tem um narrador offline em `narracao/narrar.py` (Piper TTS, vozes pt-BR,
+sem chave de API). Ele entende as marcações da seção 4: `/`, `//`, `**ênfase**`, `[+]`, `[-]`, `[=]`.
+
+Preparar uma vez por sessão:
+```
+python3 -m venv /tmp/claude-0/narrador && /tmp/claude-0/narrador/bin/pip install -q -r narracao/requirements.txt
+```
+Narrar (salve o roteiro marcado num .txt primeiro):
+```
+/tmp/claude-0/narrador/bin/python -W ignore narracao/narrar.py roteiro.txt -o narracao/saidas/NOME.mp3 --voz faber
+```
+- Vozes: `faber` (padrão, masculina, grave), `cadu`, `jeff`. Baixadas na primeira vez.
+- `--velocidade 1.1` mais rápido, `0.9` mais lento.
+- Entregue o MP3 ao usuário com SendUserFile (display: render).
+
+Fluxo quando o usuário mandar um texto para narrar: aplique as seções 1–5 para montar o
+roteiro marcado, mostre-o, gere o MP3 e envie. Não reescreva o conteúdo do usuário além de
+ajustes para o ouvido (números por extenso, frases longas quebradas) sem avisar.
+
+## 9. Formato da entrega
 
 Ao produzir uma narração, entregue nesta ordem:
 1. **Ficha**: estilo, público, palavras, duração estimada.
