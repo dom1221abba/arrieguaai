@@ -96,20 +96,25 @@ Ao preparar texto para TTS:
 
 ## 8. Gerar o áudio (narrar de verdade)
 
-O repositório tem um narrador offline em `narracao/narrar.py` (Piper TTS, vozes pt-BR,
-sem chave de API). Ele entende as marcações da seção 4: `/`, `//`, `**ênfase**`, `[+]`, `[-]`, `[=]`.
+O narrador fica em `narracao/narrar.py` e entende as marcações da seção 4.
+
+**Vozes** (use sempre uma neural, a menos que o usuário peça offline):
+- Neurais, soam humanas, precisam de internet: `antonio` (masculina, padrão), `francisca`, `thalita` (femininas).
+- Piper, offline e mais robóticas: `faber`, `cadu`, `jeff`.
 
 Preparar uma vez por sessão:
 ```
 python3 -m venv /tmp/claude-0/narrador && /tmp/claude-0/narrador/bin/pip install -q -r narracao/requirements.txt
 ```
-Narrar (salve o roteiro marcado num .txt primeiro):
+Narrar (salve o roteiro marcado num .txt primeiro). Nas sessões na nuvem, o proxy exige
+`SSL_CERT_FILE` apontando para a CA dele:
 ```
-/tmp/claude-0/narrador/bin/python -W ignore narracao/narrar.py roteiro.txt -o narracao/saidas/NOME.mp3 --voz faber
+SSL_CERT_FILE=/root/.ccr/ca-bundle.crt /tmp/claude-0/narrador/bin/python -W ignore \
+  narracao/narrar.py roteiro.txt -o narracao/saidas/NOME.mp3 --voz antonio
 ```
-- Vozes: `faber` (padrão, masculina, grave), `cadu`, `jeff`. Baixadas na primeira vez.
-- `--velocidade 1.1` mais rápido, `0.9` mais lento.
-- Entregue o MP3 ao usuário com SendUserFile (display: render).
+- `--velocidade 1.1` mais rápido, `0.9` mais lento; `[+]`/`[-]` mudam só um trecho.
+- Na voz neural, `/` vira vírgula (pausa natural sem quebrar a entonação) e `//` vira silêncio real.
+- Entregue o MP3 com SendUserFile (display: render). Você não ouve o áudio: peça a avaliação do usuário.
 
 Fluxo quando o usuário mandar um texto para narrar: aplique as seções 1–5 para montar o
 roteiro marcado, mostre-o, gere o MP3 e envie. Não reescreva o conteúdo do usuário além de
