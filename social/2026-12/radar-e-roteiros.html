@@ -1,0 +1,425 @@
+<title>Radar e 3 roteiros</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: ferramenta de uso em celular. Abas: Personagem + 3 episódios. Cada episódio tem roteiro com cenas e um prompt para copiar. */
+:root {
+  --bg: #F2F3F5; --surface: #FFFFFF; --ink: #15181D; --muted: #566070; --line: #D8DCE2;
+  --accent: #F2B300; --accent-ink: #1B1500; --ph-bg: #FFE9A6; --ph-ink: #4A3600; --cut: #B25B00;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101216; --surface: #181B21; --ink: #ECEEF1; --muted: #9AA3B0; --line: #2A2F38;
+    --ph-bg: #4A3A00; --ph-ink: #FFE9A6; --cut: #F0A04B; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101216; --surface: #181B21; --ink: #ECEEF1; --muted: #9AA3B0; --line: #2A2F38;
+  --ph-bg: #4A3A00; --ph-ink: #FFE9A6; --cut: #F0A04B; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: 1.7rem; font-weight: 700; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.lead, .legend { color: var(--muted); }
+.legend { font-size: .9rem; }
+.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.tab {
+  font: inherit; text-align: left; cursor: pointer; padding: 10px 12px; border-radius: 10px; min-width: 0;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); display: grid; gap: 2px;
+}
+.tab .t { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+.tab .n { font-size: .8rem; color: var(--muted); line-height: 1.25; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tab[aria-selected="true"] .n { color: var(--accent-ink); }
+.tab:focus-visible, .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; border: 0; border-radius: 8px; padding: 9px 14px; background: var(--accent); color: var(--accent-ink); }
+.btn.small { padding: 6px 10px; font-size: .8rem; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.meta { display: grid; gap: 10px; }
+.meta-row { display: grid; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.meta-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.meta-label { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.meta-val { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.meta-val span { min-width: 0; overflow-wrap: anywhere; }
+.seg { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.seg:first-of-type { border-top: 0; padding-top: 0; }
+.seg .when { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); padding-top: 3px; }
+.seg .what { min-width: 0; display: grid; gap: 6px; }
+.seg .name { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.seg .say { overflow-wrap: anywhere; }
+.seg .scene { font-size: .82rem; color: var(--muted); font-family: var(--font-mono); line-height: 1.5; overflow-wrap: anywhere; padding-left: 10px; border-left: 3px solid var(--line); }
+.cut { display: flex; align-items: center; gap: 10px; color: var(--cut); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 6px 0; }
+.cut::before, .cut::after { content: ""; flex: 1; border-top: 2px dashed var(--cut); }
+.cut span { text-align: center; }
+.shortend { border: 2px dashed var(--cut); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+.shortend .say { overflow-wrap: anywhere; }
+.prompt { margin: 0; padding: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-family: var(--font-mono); font-size: .8rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 520px; overflow-y: auto; }
+.todo { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.todo li { overflow-wrap: anywhere; }
+.moves { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.moves li { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.moves li:last-child { border-bottom: 0; padding-bottom: 0; }
+.moves b { font-family: var(--font-mono); font-size: .85rem; }
+.alert { background: var(--ph-bg); color: var(--ph-ink); border-radius: 10px; padding: 12px 14px; font-weight: 500; }
+a { color: inherit; text-underline-offset: 2px; overflow-wrap: anywhere; }
+@media (max-width: 460px) {
+  h1 { font-size: 1.45rem; }
+  .seg { grid-template-columns: minmax(0, 1fr); }
+  .seg .when { padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <div class="eyebrow">Série Quanto Sobra · radar do YouTube</div>
+    <h1>Radar viral e 3 roteiros</h1>
+    <p class="lead">O que viralizou no nicho nos últimos 120 dias no YouTube e os 3 próximos vídeos do Rogério, com narração, cenas e prompt para a IA de vídeo.</p>
+  </header>
+  <div class="tabs" role="tablist" aria-label="Seções" id="tabs"></div>
+  <div id="panel" class="panel" role="tabpanel" aria-live="polite"></div>
+</div>
+
+<script>
+/* ---------- blocos reutilizados nos prompts ---------- */
+var CHAR_EN = "CHARACTER: ROGÉRIO. Use the attached character reference sheet in every scene (same face, outfit and proportions). Brazilian man, 42, short black hair with a little gray at the temples, thick eyebrows, light stubble, round friendly face, expressive eyes. Always wears a white hard hat with a small yellow sticker with the letter R, an orange hi-vis vest over a gray t-shirt with rolled-up sleeves, work jeans and brown safety boots. Signature props: a small yellow notebook (the \"caderninho\") and a pocket calculator. He never speaks on screen (the narration is a separate voice). He acts with expressions and gestures only: eyebrow raise, head scratch, counting on fingers, checking his watch, shrug, thumbs up, writing in the notebook.";
+
+var MOVES = [
+  ["PUSH-IN", "Aproximação lenta no rosto ou na máquina", "slow push-in on the subject, scale 100% to 115% over 3 to 4 seconds"],
+  ["NUMBER SLAM", "Número grande que entra batendo na tela", "each key number enters big (140% down to 100%) with a quick 6-frame shake, as if hitting the screen, with a short thud"],
+  ["NOTEBOOK", "Close no caderninho, a mão escreve linha por linha", "close-up of Rogério's yellow notebook; a hand writes the figures line by line while the camera tilts down one line at a time"],
+  ["DROP", "Custos caem de cima e quicam na máquina", "cost items (icons with labels) fall from the top of the frame and land with a small bounce on the machine or in a bucket"],
+  ["SPLIT", "Tela dividida, comparação lado a lado", "vertical split screen with a divider wipe, left versus right comparison"],
+  ["WHIP-PAN", "Giro rápido de câmera como transição", "fast horizontal whip-pan with motion blur used as the transition between scenes"],
+  ["PARALLAX", "Três camadas se movendo em velocidades diferentes", "3 layers (foreground mud and dirt, character or machine in the middle, sky or city in the background) moving at different speeds"],
+  ["BEAT", "Reação rápida do Rogério", "short character reactions: eyebrow raise, head scratch, counting on fingers, checking the watch, shrug, thumbs up"],
+  ["COUNTER", "Contador que gira até o número final", "odometer-style counter that ticks up or down to the final number"],
+  ["STAMP", "Carimbo vermelho ou verde bate na tela", "a red or green stamp slams in with a slight rotation (-8 degrees) and a thud"]
+];
+
+var CHAR_SHEET = "Character reference sheet for an animated series. Subject: ROGÉRIO, Brazilian man, 42, short black hair with a little gray at the temples, thick eyebrows, light stubble, round friendly face, expressive eyes. Outfit: white hard hat with a small yellow sticker with the letter R, orange hi-vis vest over a gray t-shirt with rolled-up sleeves, work jeans, brown safety boots. Props: a small yellow notebook and a pocket calculator. Show 4 full-body views (front, three-quarter, side, back) plus 4 face expressions (neutral, worried, surprised, happy) and 2 hand poses (writing in the notebook, thumbs up). Stylized cartoon / comic-book illustration, thick clean outlines, saturated warm colors, flat neutral light-gray background, no environment. The only text allowed is a small label \"ROGÉRIO\". Same character design in every view.";
+
+var STYLE = "STYLE: stylized cartoon / comic-book illustration look, thick clean outlines, saturated warm colors (construction yellow, orange, steel blue), dramatic dusk and golden-hour lighting, subtle film grain. Vertical 9:16, 1080x1920. A cut every 3 to 5 seconds. No photorealistic faces, no real brand logos, no watermarks.\n\nTEXT ON SCREEN: Brazilian Portuguese, exactly as written between quotes, bold condensed uppercase yellow letters with a thick black outline (same look as the channel thumbnails). Keep all text inside the safe area: leave the bottom 20% and the right edge free. Add word-by-word captions in Portuguese synced to the narration.\n\nAUDIO: use ONLY the narration audio file I attach (Brazilian Portuguese, my own voice). Do not generate any voice. Add soft, low-volume background music with no vocals. Change scenes in sync with the narration. The timestamps below are approximate: follow the real audio.\n\nSTRUCTURE: the first 60 seconds must work as a standalone vertical video (hook, setup and result), because it will also be cut as a YouTube Short. The video then continues with the detailed part.";
+
+/* ---------- episódios ---------- */
+var CHAR_WIFE = "SECOND CHARACTER (only in this video): MARTA, Rogério's wife, Brazilian woman, 40, long dark hair in a ponytail, round friendly face, warm smile, white cap, orange hi-vis vest over a gray t-shirt, work jeans, brown safety boots. She carries a small thermos. She never speaks on screen. Create a character reference sheet for her in the same style as Rogério's and attach it as well.";
+
+var EPS = [
+{
+  id: "v1", tab: "Vídeo 1", name: "Ônibus de viagem",
+  meta: [
+    ["Quando postar (sugestão)", "Segunda 7/12 às 12h"],
+    ["Título do vídeo longo", "Rogério virou motorista de ônibus de viagem: quanto sobra no holerite?"],
+    ["Título do Short", "Quanto ganha um motorista de ônibus de viagem? A conta do Rogério 🚌"],
+    ["Comentário para fixar", "🚌 Você é motorista de ônibus? Quanto vem no seu holerite no fim do mês? Comenta (só os valores) que eu comparo na próxima conta!"],
+    ["Produto Shopee", "Apoio lombar para banco de motorista"]
+  ],
+  todo: [
+    "Os valores deste roteiro são um exemplo montado por mim. A busca não achou piso, adicional noturno, diária e prêmio de convenção de motorista rodoviário. Antes de gravar, pegue o holerite de um motorista conhecido ou a convenção da sua região (site Mediador, do Ministério do Trabalho) e troque os números. A conta fecha sozinha: bruto menos INSS é o líquido.",
+    "Base de R$ 3.300: portais de salário mostram piso de motorista rodoviário perto de R$ 3,3 mil, mas as páginas divergem entre si. Use só como ordem de grandeza. Fonte: https://www.salario.com.br/profissao/motorista-de-onibus-rodoviario-cbo-782405",
+    "Adicional noturno de 20% sobre a hora noturna é a regra geral da CLT, e a convenção pode pagar mais. Hora = 3.300 ÷ 220 = R$ 15. Adicional por hora noturna = R$ 3, e 80 horas dão R$ 240. Hora extra a 50% = R$ 22,50, e 30 horas dão R$ 675.",
+    "INSS de cerca de R$ 460 sobre R$ 4.715 e isenção de imposto de renda até R$ 5 mil de rendimento em 2026: confira as tabelas atuais antes de gravar, porque mudam todo ano. Muitas convenções tratam a diária como indenização (sem INSS), mas depende da cláusula.",
+    "Contas conferidas: 3.300 + 240 + 675 + 500 = 4.715. Mais 90 × 15 dias = 1.350 de diária: bruto 6.065. Menos 462 de INSS: líquido 5.603.",
+    "46 passageiros é a capacidade de um Paradiso G8 1200 em poltronas semileito, segundo uma reportagem sobre o programa Pronta-Entrega da Marcopolo. Outros modelos têm outra lotação: confira o do exemplo.",
+    "A comparação com o caminhoneiro (faturamento de uns R$ 46 mil e sobra de uns R$ 14 mil) vem de uma pesquisa de data incerta. Confira a data antes de falar: https://mundologistica.com.br/noticias/caminhoneiros-autonomos-trabalham-25-dias-por-mes",
+    "Um comentário no vídeo de 522 mil visualizações (https://youtu.be/xAa5a4iHFNM) fala em \"10 mil livre por mês\". Não sei de onde vem esse número e não usei."
+  ],
+  script: [
+    {t:"0:00", n:"Gancho", s:"Ele dirige um ônibus com 46 pessoas dormindo lá atrás. E no fim do mês leva pra casa uns 5 mil e 600. O Rogério pediu o holerite.",
+     v:"Rogério in the driver's seat of a modern intercity coach (generic, no logos) at night on a highway, dashboard lights glowing, rows of sleeping passengers visible in the rear mirror. [PUSH-IN] on his tired eyes. Then [NUMBER SLAM]: \"46 PASSAGEIROS\" and \"NO BOLSO: R$ 5.600\"."},
+    {t:"0:09", n:"Quem é o Rogério", s:"Fala, pessoal. Esse é o Rogério. Hoje ele é motorista de ônibus de viagem. Os números de hoje são um exemplo. A convenção da sua região pode ser diferente. Confira antes de comparar.",
+     v:"Rogério steps down from the coach at a bus station, stretches his back ([BEAT]), takes the yellow notebook from his pocket. A lower third stays on screen: \"EXEMPLO · CONFIRA A CONVENÇÃO DA SUA REGIÃO\"."},
+    {t:"0:20", n:"Salário base", s:"Primeiro, o salário base: 3 mil e 300 reais.",
+     v:"Close-up of a payslip (holerite) on a clipboard, a hand circles the first line ([NOTEBOOK]). A big [NUMBER SLAM]: \"BASE: R$ 3.300\"."},
+    {t:"0:26", n:"Adicionais", s:"Depois entram os adicionais. Noturno, hora extra e prêmio de pontualidade e economia de combustível. Com isso, o salário sobe pra 4 mil e 700.",
+     v:"Three icons [DROP] onto the payslip: a moon (\"NOTURNO\"), a clock (\"HORA EXTRA\"), a star (\"PRÊMIO\"). A [COUNTER] climbs from \"R$ 3.300\" to \"R$ 4.715\"."},
+    {t:"0:37", n:"Diária", s:"A diária de viagem, 90 reais por dia em 15 dias, soma mais 1.350. Entram 6 mil e 65 no total.",
+     v:"A calendar with 15 highlighted days; a small bag of coins falls on each ([DROP]). The [COUNTER] goes to \"R$ 6.065\"."},
+    {t:"0:47", n:"Descontos", s:"Descontos: INSS, uns 460 reais. Nessa faixa o imposto de renda dá zero. Líquido: 5 mil e 600.",
+     v:"A red [STAMP] \"INSS - R$ 462\" slams on the payslip, then a green [STAMP] \"IR: R$ 0\". The total ticks down and stops at \"R$ 5.603\" in yellow."},
+    {t:"0:55", n:"A pergunta", s:"Quarenta e seis vidas na mão, 5 mil e 600 no bolso. É pouco ou é justo?",
+     v:"Rogério looks back at the sleeping passengers in the mirror, then at the payslip, and shrugs ([BEAT]). [PUSH-IN] on a big question mark over the number \"R$ 5.603\"."},
+    {cut:"Corte do Short do YouTube aqui, perto de 1:00. Grave o final do Short abaixo."},
+    {short:"Você é motorista de ônibus? Quanto vem no seu holerite? Comenta aí, só os valores. A conta linha por linha está no vídeo completo, link fixado."},
+    {t:"1:05", n:"Linha por linha: base", s:"Agora linha por linha. O salário base de 3 mil e 300 é só um ponto de partida. Cada convenção coletiva tem o seu valor. Portais de salário mostram pisos perto desse número, mas variam. Se o seu é diferente, a conta continua valendo: é só trocar o valor.",
+     v:"[SPLIT]: left side a bus company map of Brazil with different state colors, right side the payslip with the \"BASE\" line being swapped between values."},
+    {t:"1:40", n:"Noturno e extra", s:"O adicional noturno é de pelo menos 20% sobre a hora. A hora do Rogério vale 15 reais, então cada hora de madrugada paga 3 reais a mais. Oitenta horas: 240 reais. A hora extra, a 50%, sai por 22 reais e 50. Trinta horas: 675.",
+     v:"A moon icon over the highway ([PARALLAX]) while a [COUNTER] on the hour value goes from \"R$ 15\" to \"R$ 18\". Then a clock icon with \"30 H × R$ 22,50 = R$ 675\" slamming in ([NUMBER SLAM])."},
+    {t:"2:15", n:"Diária e prêmio", s:"A diária e o prêmio variam muito de empresa pra empresa. Aqui eu usei 90 reais por dia em 15 dias e 500 de prêmio. O melhor é pegar o seu contracheque de verdade. Manda o seu aqui nos comentários, sem o nome, só os valores.",
+     v:"Rogério holds up a real payslip toward the camera ([PUSH-IN]) and points to a comment-box icon labeled \"MANDA O SEU (SÓ OS VALORES)\"."},
+    {t:"2:45", n:"Descontos", s:"O INSS é descontado em faixas, então o valor efetivo fica perto de 460 reais sobre 4.715. E em 2026, quem ganha até 5 mil de rendimento tributável não paga imposto de renda. Essas tabelas mudam todo ano, confira a atual.",
+     v:"A staircase graphic of INSS brackets building step by step ([DROP]) with the effective total \"≈ R$ 462\" at the top, then a green [STAMP] \"IR: ZERO\"."},
+    {t:"3:15", n:"O que o holerite não mostra", s:"O que o holerite não mostra: noite longe da família, fim de semana na estrada e a responsabilidade de levar 46 pessoas. É por isso que tem tanto comentário dizendo que o motorista merece mais.",
+     v:"Rogério at a lonely rest stop at dawn with a thermos, looking at a photo of his family taped to the dashboard ([PUSH-IN]). The text \"46 VIDAS\" fades in and out."},
+    {t:"3:45", n:"Comparação e próximo", s:"Pra comparar: uma pesquisa que achei mostrou o caminhoneiro autônomo com faturamento de uns 46 mil e sobra de uns 14 mil por mês. Só que o autônomo paga o caminhão, o diesel e o risco. Foi isso que fez o Rogério olhar pra carreta. No próximo vídeo, ele e a esposa vão rodar em dupla. Comenta quanto vem no seu holerite, que eu comparo na próxima conta.",
+     v:"[SPLIT]: left Rogério with payslip \"R$ 5.603\", right a tractor-trailer with \"FATURA R$ 46 MIL / SOBRA R$ 14 MIL\" and the cost icons falling on it ([DROP]). End card: \"PRÓXIMO: ROGÉRIO E A ESPOSA NA CARRETA\" and \"QUANTO VEM NO SEU HOLERITE?\"."}
+  ]
+},
+{
+  id: "v2", tab: "Vídeo 2", name: "Casal na carreta",
+  extra: CHAR_WIFE,
+  sheet: "Character reference sheet for an animated series, same illustration style as the character ROGÉRIO. Subject: MARTA, Brazilian woman, 40, long dark hair in a ponytail, round friendly face, warm smile. Outfit: white cap, orange hi-vis vest over a gray t-shirt, work jeans, brown safety boots. Prop: a small thermos. Show 4 full-body views (front, three-quarter, side, back) plus 4 face expressions (neutral, worried, surprised, happy) and 2 hand poses (holding the thermos, thumbs up). Stylized cartoon / comic-book illustration, thick clean outlines, saturated warm colors, flat neutral light-gray background, no environment. The only text allowed is a small label \"MARTA\". Same character design in every view.",
+  meta: [
+    ["Quando postar (sugestão)", "Segunda 7/12 às 18h30"],
+    ["Título do vídeo longo", "Rogério e a esposa rodam em dupla: 100 mil de frete viram quanto no bolso?"],
+    ["Título do Short", "Casal na carreta fatura 100 mil por mês… e sobra quanto? 🚛"],
+    ["Comentário para fixar", "🚛 Você roda em dupla? Quantos km por mês e quanto SOBRA pro casal? Comenta que eu comparo na próxima conta!"],
+    ["Produto Shopee", "Geladeira portátil 12V/24V para cabine"]
+  ],
+  todo: [
+    "Este vídeo parte do Short de 1,57 milhão de visualizações \"Como casais ganham 100 mil por mês na estrada\" (https://youtu.be/2DLjO84h1rI). Não sei como eles chegaram a esse número. O seu vídeo mostra a conta.",
+    "Quilômetros e frete por quilômetro: um caso de julho de 2026 de um autônomo com graneleira (MT para Santos) rodou 14 mil km e faturou R$ 52.600 em 4 fretes. Isso dá R$ 3,76 por km rodado. É UM caso, não uma média. Confira a fonte antes de citar no vídeo.",
+    "A margem de 30% vem de uma pesquisa com autônomos: faturamento médio de R$ 46 mil e líquido de R$ 14 mil, 25 dias de trabalho e 9 fretes por mês. A data é incerta: https://mundologistica.com.br/noticias/caminhoneiros-autonomos-trabalham-25-dias-por-mes . Não sei se esse líquido já desconta a parcela do caminhão.",
+    "25 mil km por mês em dupla é estimativa minha (uns 1.000 km por dia em 25 dias). Não achei dado de dupla no Brasil. Se algum casal comentar com números reais, use no lugar.",
+    "Lei 15.485/2026: piso do frete obrigatório, indenização de até 2 vezes o piso para quem pagar abaixo e CIOT obrigatório em toda operação remunerada. Fonte: https://www12.senado.leg.br/noticias/materias/2026/08/06/mp-do-piso-minimo-do-frete-vira-lei-perdao-a-caminhoneiros-e-vetado",
+    "Parcela de R$ 13.700: carreta de R$ 500 mil (cavalo usado de R$ 300 mil e graneleira nova de R$ 200 mil) em 60 meses a 1,8% ao mês. Preços pedidos em anúncios, não média de mercado.",
+    "Contas conferidas: 25.000 × 3,76 = 94.000. 94.000 × 30% = 28.200. 28.200 ÷ 2 = 14.100 por pessoa. Sozinho: 14.000 × 3,76 = 52.640, e 30% = 15.792."
+  ],
+  script: [
+    {t:"0:00", n:"Gancho", s:"Casal na carreta fatura 100 mil por mês na estrada. O Rogério e a esposa foram fazer a conta: quanto sobra de verdade?",
+     v:"Rogério and Marta in the cab of a tractor-trailer at sunrise, each holding a thermos, a highway stretching ahead. [PUSH-IN] on both faces. [NUMBER SLAM]: \"FATURA R$ 100 MIL?\" then \"SOBRA QUANTO?\" in red."},
+    {t:"0:09", n:"Intro", s:"Fala, pessoal. Esse é o Rogério, e essa é a Marta. Depois do ônibus, eles resolveram rodar em dupla na carreta. Os números de hoje são estimativas. Confira na sua realidade.",
+     v:"Marta waves to the camera ([BEAT]) while Rogério checks the notebook. A lower third stays on screen: \"NÚMEROS ESTIMADOS · CONFIRME NA SUA REALIDADE\"."},
+    {t:"0:19", n:"Sozinho", s:"Sozinho, um autônomo rodou 14 mil quilômetros em julho levando soja do Mato Grosso até Santos. Faturou 52 mil e 600.",
+     v:"A map route from Mato Grosso to the port of Santos with a truck driving along it ([PARALLAX]). [COUNTER]: \"14.000 KM\" then \"R$ 52.600\"."},
+    {t:"0:30", n:"Em dupla", s:"Em dupla, a carreta não para. Dá pra rodar uns 25 mil quilômetros por mês. A 3 reais e 76 por quilômetro, como no caso de julho, são 94 mil.",
+     v:"[SPLIT]: left one driver and a clock showing day hours, right two drivers swapping seats while the truck keeps moving at night. [COUNTER] reaches \"25.000 KM\" and \"R$ 94.000\"."},
+    {t:"0:41", n:"A sobra", s:"Mas faturamento não é sobra. Uma pesquisa com autônomos achou faturamento de 46 mil e sobra de 14 mil, uns 30%. Aplicando isso, os 94 mil viram uns 28 mil pro casal.",
+     v:"Cost icons [DROP] onto the truck: \"DIESEL\", \"PEDÁGIO\", \"PNEUS\", \"MANUTENÇÃO\". The big number shrinks from \"R$ 94.000\" to \"R$ 28.200\" ([COUNTER])."},
+    {t:"0:52", n:"Por pessoa", s:"São uns 14 mil por pessoa, com a carreta rodando o dobro e o casal longe de casa.",
+     v:"Rogério and Marta look at each other in the cab ([BEAT]) with \"R$ 14.100\" over each of them, then a [STAMP] \"DOBRO DE ESTRADA\"."},
+    {cut:"Corte do Short do YouTube aqui, perto de 1:00. Grave o final do Short abaixo."},
+    {short:"Você roda em dupla? Quantos quilômetros por mês e quanto sobra pro casal? Comenta aí. A conta linha por linha está no vídeo completo, link fixado."},
+    {t:"1:05", n:"O caso de julho", s:"Linha por linha. O caso de julho: 14 mil quilômetros, 4 fretes, soja de Mato Grosso até Santos, 52 mil e 600 de frete. O diesel, o pedágio e os pneus comeram boa parte, e a notícia não diz quanto. Por isso eu uso a média da pesquisa, uns 30%.",
+     v:"[NOTEBOOK] close-up writing \"14.000 KM · 4 FRETES · R$ 52.600\" and then \"R$ 52.600 ÷ 14.000 = R$ 3,76/KM\"."},
+    {t:"1:40", n:"Sozinho x dupla", s:"Sozinho, o mesmo cálculo dá uns 15 mil e 800 pro motorista. Em dupla, 28 mil e 200 divididos por dois: 14 mil e 100 pra cada. Ou seja, se a margem fosse a mesma, cada um ganharia um pouco menos rodando o dobro. A vantagem da dupla não é ganhar mais por pessoa.",
+     v:"[SPLIT] with two bars: \"SOZINHO: R$ 15.800\" and \"DUPLA: R$ 14.100 CADA\". Rogério scratches his head ([BEAT])."},
+    {t:"2:15", n:"Onde a dupla ganha", s:"A vantagem é diluir o que é fixo. A parcela do caminhão não muda se ele roda 14 mil ou 25 mil quilômetros. Numa carreta de 500 mil, financiada em 60 meses a 1,8% ao mês, a parcela fica perto de 13 mil e 700.",
+     v:"A big \"PARCELA R$ 13.700\" tag stuck to the truck while the odometer [COUNTER] runs from 14.000 to 25.000 KM and the tag stays fixed."},
+    {t:"2:45", n:"O risco", s:"Só que rodar o dobro não faz o frete dobrar de graça. Precisa ter carga na ida e na volta. Cada hora parada esperando carga é diária que não paga. E pneu, óleo e freio gastam por quilômetro rodado. A carreta vai pro mecânico mais vezes.",
+     v:"The truck parked at a loading dock at night, a clock spinning ([COUNTER]) and \"ESPERANDO CARGA\" blinking. [DROP] of tire and oil icons onto the truck."},
+    {t:"3:20", n:"A lei do piso", s:"E lembra da lei nova: o piso do frete é obrigatório desde agosto de 2026, e quem paga abaixo pode ter que indenizar o transportador em até duas vezes o piso. O CIOT virou obrigatório em toda viagem remunerada. Guarde o contrato e o comprovante de cada frete.",
+     v:"A document [STAMP] \"LEI Nº 15.485/2026\" slams in; Marta puts contracts in a folder labeled \"CIOT + CONTRATO\" ([BEAT])."},
+    {t:"3:50", n:"Fecho", s:"A pergunta do Rogério e da Marta: vale rodar o dobro de estrada e ficar o dobro do tempo longe de casa pra receber o mesmo por pessoa? Comenta quantos quilômetros você roda por mês e quanto sobra. Eu comparo na próxima conta.",
+     v:"Rogério and Marta driving away at sunset ([PARALLAX]). End card: \"QUANTOS KM POR MÊS?\" and \"QUANTO SOBRA PRO CASAL?\"."}
+  ]
+},
+{
+  id: "v3", tab: "Vídeo 3", name: "Mini: nacional x chinesa",
+  meta: [
+    ["Quando postar (sugestão)", "Terça 8/12 às 12h"],
+    ["Título do vídeo longo", "Mini-escavadeira de R$ 300 mil: e se a chinesa for mais barata? A conta do Rogério"],
+    ["Título do Short", "Mini-escavadeira de R$ 300 mil: compensa a chinesa? 🚜"],
+    ["Comentário para fixar", "🚜 Quanto você cobra a hora da mini na sua região? E você compraria a chinesa? Comenta que eu comparo na próxima conta!"],
+    ["Produto Shopee", "Luva de proteção para operador"]
+  ],
+  todo: [
+    "Este vídeo parte do Short de 290 mil visualizações \"Será que a mini escavadeira de 3.5 toneladas sobra dinheiro? Quanto tá cobrando aí na sua região\" (https://youtu.be/jj5Ylc8Lm5Y). Os comentários mais curtidos falam do preço da máquina, \"300 mil numa máquina dessa\". O tema do vídeo é esse choque de preço.",
+    "Preço da nova de R$ 300 mil: vem dos comentários desse vídeo e de um anúncio no OLX de uma XCMG XE27U zero por R$ 280.990 (não ficou claro se o modelo bate). Preço da usada de R$ 100 mil: anúncio de uma Bobcat E26 usada em Curitiba por R$ 100.700. São preços pedidos.",
+    "ATENÇÃO: não achei preço em reais de mini chinesa no Brasil. Os R$ 150 mil são um EXEMPLO. Peça cotação de pelo menos duas mini-escavadeiras chinesas com frete, impostos e garantia, e troque o valor. A conta do ponto de equilíbrio continua valendo: diferença da parcela ÷ R$ 1.500 por dia.",
+    "Hora de R$ 250: nos comentários do Short de 290 mil, quem tem mini fala em R$ 200 por hora para a de 1,8 t e R$ 250 por hora para a de 3,5 t. Eu uso R$ 250, 6 horas por dia e 15 dias por mês.",
+    "Contexto de máquina chinesa: entre janeiro e junho de 2026, 67% dos 14.985 tratores importados vieram da China e podem custar 25 a 30% menos. São tratores, não escavadeiras. A matéria também diz que a conta de custo, peça e revenda só aparece depois das primeiras mil horas. Fonte: https://comprerural.com/tratores-chineses-ganham-espaco-no-brasil-com-avanco-de-modelos-pequenos/",
+    "Ligação com o vídeo já postado (mini de R$ 160 mil e hora de R$ 180): se alguém comentar que a mini custa 300 mil, fixe uma resposta dizendo que o de hoje usa a de 3,5 toneladas nova.",
+    "Contas conferidas: 250 × 6 × 15 = 22.500. Custos iguais: manutenção e seguro 2.000 + diesel 3.300 + prancha 1.500 + operador 4.500 = 11.300. Parcelas (60x, 1,8% a.m.): 300 mil = 8.200; 150 mil = 4.100; 100 mil = 2.700. Sobra: nova 3.000; chinesa 7.100; usada 8.500. Ponto de equilíbrio: 4.100 ÷ 1.500 = 2,7 dias."
+  ],
+  script: [
+    {t:"0:00", n:"Gancho", s:"Mini-escavadeira de 300 mil reais. O Rogério achou caro. E se a chinesa custar a metade? Quanto sobra em cada uma?",
+     v:"Rogério between two mini excavators in a yard at golden hour: a big red-and-gray one with a \"R$ 300 MIL\" tag and a smaller yellow one with a \"R$ ?\" tag (generic, no logos). [PUSH-IN] on his raised eyebrow ([BEAT]). [NUMBER SLAM]: \"R$ 300 MIL\", then \"E A CHINESA?\"."},
+    {t:"0:10", n:"Intro", s:"Fala, pessoal. Em um vídeo de outro canal sobre a mini de 3 toneladas e meia, a maioria dos comentários dizia que ela custa uns 300 mil. Os números de hoje são estimativas. O preço da chinesa é um exemplo, confirme com cotação.",
+     v:"A phone-style scroll of comments with \"300 MIL?\" bubbles popping up ([DROP]). A lower third stays on screen: \"PREÇO DA CHINESA = EXEMPLO · CONFIRA COTAÇÃO\"."},
+    {t:"0:23", n:"Receita", s:"A hora, segundo quem tem mini: 200 a 250 reais. Eu uso 250. Seis horas por dia, 15 dias: 22 mil e 500.",
+     v:"The mini digs a trench ([PARALLAX]). A calendar highlights 15 days. [COUNTER] reaching \"R$ 22.500\"."},
+    {t:"0:34", n:"Custos iguais", s:"Os custos que não mudam: manutenção e seguro, 2 mil. Diesel, 3.300. Prancha, 1.500. Operador, 4.500. Isso dá 11 mil e 300, sem a parcela.",
+     v:"Four cost items [DROP] onto a bucket: \"MANUT. + SEGURO 2.000\", \"DIESEL 3.300\", \"PRANCHA 1.500\", \"OPERADOR 4.500\". The bucket label: \"R$ 11.300\"."},
+    {t:"0:44", n:"Os 3 cenários", s:"Agora a parcela. A nova de 300 mil: 8 mil e 200. Sobra 3 mil. A usada de 100 mil: parcela de 2.700, sobra 8 mil e 500. E a chinesa a 150 mil, exemplo: parcela de 4 mil e 100, sobra 7 mil e 100.",
+     v:"Three columns slide in one after another with [COUNTER] and [STAMP]: \"NOVA 300 MIL → SOBRA R$ 3.000\" (red), \"USADA 100 MIL → SOBRA R$ 8.500\" (green), \"CHINESA 150 MIL (EXEMPLO) → SOBRA R$ 7.100\" (yellow)."},
+    {t:"0:57", n:"O ponto de equilíbrio", s:"A diferença da chinesa pra nova é 4 mil e 100 por mês. Isso são dois dias e meio de serviço. Se ela ficar mais do que isso parada esperando peça, o barato sai caro.",
+     v:"A calendar with 2.7 days highlighted in red; Rogério checks his watch ([BEAT]); a [STAMP] \"2,7 DIAS\"."},
+    {cut:"Corte do Short do YouTube aqui, perto de 1:05. Grave o final do Short abaixo."},
+    {short:"Quanto você cobra a hora da mini na sua região? E você compraria a chinesa? Comenta aí. A conta linha por linha está no vídeo completo, link fixado."},
+    {t:"1:08", n:"Receita linha por linha", s:"Linha por linha. Receita: 250 reais por hora, vezes 6 horas, vezes 15 dias, 22 mil e 500. Quem tem mini nos comentários fala em 200 reais a hora pra de uma tonelada e oito e 250 pra de três e meia. Se na sua região a hora é mais baixa, a sobra cai bem rápido.",
+     v:"[NOTEBOOK] close-up writing \"250 × 6 × 15 = 22.500\"; below it a sliding bar \"HORA: R$ 200 ... R$ 250\" with [COUNTER] on the result."},
+    {t:"1:45", n:"Custos linha por linha", s:"Custos. Diesel: 90 horas, 5 litros por hora, a 7 reais e 33 o litro, quase 3 mil e 300. Operador de 4 mil e 500. Prancha de 1.500. Manutenção e seguro de 2 mil, que é uma estimativa e pode ser maior numa máquina cara. A parcela vem depois, porque ela é o que muda.",
+     v:"[SPLIT]: left side the revenue formula, right side the cost list building line by line with a [COUNTER] on the total \"R$ 11.300\"."},
+    {t:"2:20", n:"Parcela", s:"A parcela: 60 meses, juros de 1,8% ao mês. A cada 100 mil financiados, são uns 2 mil e 700 por mês. Por isso a nova de 300 mil pesa 8 mil e 200 e a usada de 100 mil pesa 2 mil e 700.",
+     v:"Three machine icons with stacks of coins labeled \"R$ 100 MIL = R$ 2.700/MÊS\" growing in size ([PARALLAX]) up to \"R$ 300 MIL = R$ 8.200/MÊS\"."},
+    {t:"2:50", n:"O risco da chinesa", s:"E o risco da chinesa? Entre janeiro e junho de 2026, 67% dos tratores importados vieram da China, e podem custar de 25 a 30% menos. Só que a conta de peça, assistência e revenda aparece depois das primeiras mil horas. E máquina parada continua com parcela e operador.",
+     v:"A shipping container being unloaded at a port ([PARALLAX]), then the mini stopped with a hydraulic hose spraying, Rogério holding his head ([BEAT]), invoices \"PARCELA\" and \"OPERADOR\" falling ([DROP])."},
+    {t:"3:25", n:"Antes de comprar", s:"Antes de comprar a chinesa, quatro perguntas. Tem peça no Brasil? Quanto tempo leva pra chegar? Tem assistência na minha região? E quanto ela vale se eu quiser vender daqui a dois anos?",
+     v:"Four icons appear one by one with green check [STAMP]: \"PEÇA NO BRASIL?\", \"PRAZO DA PEÇA?\", \"ASSISTÊNCIA NA REGIÃO?\", \"QUANTO VALE NA REVENDA?\". Rogério counts on his fingers ([BEAT])."},
+    {t:"3:55", n:"Próximo", s:"Comenta quanto você cobra a hora da mini na sua região, e se você compraria a chinesa. Eu comparo na próxima conta, e o Rogério volta com mais uma máquina.",
+     v:"Rogério looks toward a much bigger excavator in the distance, shown as a silhouette with a question mark ([PUSH-IN]). End card: \"QUANTO VOCÊ COBRA A HORA DA MINI?\" and \"COMPRARIA A CHINESA?\"."}
+  ]
+}
+];
+
+/* ---------- utilidades ---------- */
+function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+function copyText(text, btn, label){
+  function done(){ btn.textContent="Copiado"; setTimeout(function(){ btn.textContent=label; },1800); }
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ btn.textContent="Selecione e copie"; }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, fallback); } else fallback();
+}
+function copyBtn(label, getText, small, ghost){
+  var b=el("button","btn"+(small?" small":"")+(ghost?" ghost":""),label); b.type="button";
+  b.addEventListener("click",function(){ copyText(getText(),b,label); }); return b;
+}
+function glossary(){
+  return "MOVEMENT GLOSSARY (the codes in square brackets in the scenes below):\n" + MOVES.map(function(m){ return "[" + m[0] + "] = " + m[2] + "."; }).join("\n");
+}
+function spoken(ep){ return ep.script.filter(function(s){ return s.s; }).map(function(s){ return s.s; }).join("\n\n"); }
+function buildPrompt(ep){
+  var scenes = ep.script.filter(function(s){ return s.v; }).map(function(s){ return s.t + " " + s.n.toUpperCase() + ". " + s.v; }).join("\n\n");
+  return STYLE + "\n\n" + CHAR_EN + "\n\n" + (ep.extra ? ep.extra + "\n\n" : "") + glossary() + "\n\nSCENES\n\n" + scenes + "\n\nThe cut for the YouTube Short happens near 1:00 (the narration there ends with a separate call-to-action line that I will record). Keep the scene at 0:47 to 1:00 visually complete as an ending.";
+}
+
+/* ---------- painéis ---------- */
+var RADAR = [{"id": "OXy_wh9d9EA", "t": "Quanto ganha um motorista de ônibus DD🚎💨", "v": "976 mil", "d": "1:10", "ch": "keidim 🚎💨", "s": "83 mil", "why": "O título é só a pergunta. Short de pouco mais de 1 minuto."}, {"id": "2DLjO84h1rI", "t": "Como casais ganham 100 mil por mês na estrada 💰", "v": "1,57 mi", "d": "0:30", "ch": "GeneralTV", "s": "209 mil", "why": "Promessa de renda no título e só 30 segundos."}, {"id": "jj5Ylc8Lm5Y", "t": "Será que a mini escavadeira de 3.5 toneladas sobra dinheiro?Quanto tá cobrando aí na sua região?", "v": "290 mil", "d": "1:12", "ch": "O Cesar Costa", "s": "61 mil", "why": "Pergunta de sobra e pergunta para os comentários. Os comentários mais curtidos falam do preço da máquina (300 mil)."}, {"id": "xAa5a4iHFNM", "t": "Quanto ganha um motorista de ônibus leito em 2026, com noturno, diária e prêmio? 🚌istoria", "v": "523 mil", "d": "3:01", "ch": "IAgenerator", "s": "4 mil", "why": "Mesmo formato 3:01 do nosso canal. O título lista o que entra na conta. Comentários de respeito ao motorista."}, {"id": "tO13uEq1-oA", "t": "A Rotina Oculta de um Motorista de Ônibus Rodoviário no Brasil (POV)", "v": "366 mil", "d": "13:14", "ch": "O Conselheiro Oculto", "s": "55 mil", "why": "Ônibus de novo, em versão longa."}, {"id": "4riuGkN5ryI", "t": "Caminhoneiros DESISTEM da Profissão em 2026 e Transportadoras Não Conseguem Contratar — Por Quê", "v": "417 mil", "d": "21:38", "ch": "Sérgio Caminhoneiro", "s": "8 mil", "why": "A dor da categoria no título, de um canal pequeno."}, {"id": "Lbq5dq8fTq4", "t": "POV: Você Financiou uma Mini-Escavadeira de R$ 159 Mil para Trabalhar por Conta Própria", "v": "409 mil", "d": "16:24", "ch": "O Conselheiro Oculto", "s": "55 mil", "why": "A maior mini-escavadeira longa do Brasil na busca. A parte 2 do mesmo canal ficou em 10 mil."}, {"id": "W3agcXZ4CAY", "t": "COMPREI UMA HR PARA TRABALHAR NO MERCADO LIVRE! FATURO R$ 500 POR DIA?", "v": "42 mil", "d": "5:11", "ch": "Na rota com a HR", "s": "1 mil", "why": "Compra mais faturamento por dia, de um canal minúsculo."}, {"id": "RWMNGsjXYxc", "t": "Como um caminhão vira uma CEGONHA? 🚛🚗 #shorts", "v": "159 mil", "d": "1:00", "ch": "STAR CLIPS BR", "s": "2 mil", "why": "Curiosidade de como funciona, em 1 minuto."}, {"id": "4OUdIDoU06I", "t": "QUANTO GANHA UM CAMINHONEIRO 🇺🇸", "v": "1,83 mi", "d": "1:41", "ch": "Luiz Gringo", "s": "206 mil", "why": "Sucesso grande, mas depende de quem mora lá. Não recomendo copiar."}];
+
+var PATTERNS = [
+  "Os Shorts mais curtos levam os maiores números: 1,57 milhão em 30 segundos, 976 mil em 1:10, 290 mil em 1:12. O único de 3:01 da lista tem 522 mil.",
+  "O título é uma pergunta direta (\"Quanto ganha...\", \"sobra dinheiro?\") ou uma promessa de renda (\"100 mil por mês\").",
+  "Ônibus apareceu em 3 canais diferentes (976 mil, 522 mil e 366 mil). É o assunto mais repetido entre os vídeos grandes.",
+  "A pergunta para o comentário (\"Quanto tá cobrando aí na sua região?\") gerou um vídeo com 86 comentários e 7,9 mil curtidas, quase todos sobre o preço da máquina.",
+  "O choque de preço nos comentários (\"300 mil numa máquina dessa\") é o gancho natural do próximo vídeo.",
+  "Vídeos longos de 13 a 27 minutos funcionam em canais pequenos quando o assunto é forte. As partes 2 caem (10,7 mil depois de 409 mil), como no nosso canal.",
+  "O formato 3:01 \"Quanto sobra\" já está sendo copiado por outro canal (IAgenerator). O que eles não têm é um personagem fixo."
+];
+
+function renderRadar(panel){
+  var c0=el("section","card");
+  c0.appendChild(el("h2",null,"O que esta pesquisa cobre"));
+  c0.appendChild(el("p",null,"Olhei 316 vídeos do YouTube dos últimos 120 dias (caminhão, ônibus, máquinas, \"quanto ganha\" e \"quanto sobra\"), com visualizações, inscritos do canal e duração. Pelo YouTube eu pego número de verdade."));
+  c0.appendChild(el("div","alert","Não alcanço TikTok, Instagram, Kwai nem Facebook daqui (o ambiente bloqueia). Então este radar é só do YouTube. Para as outras plataformas, mande prints dos mais vistos e eu incluo."));
+  panel.appendChild(c0);
+
+  var c1=el("section","card");
+  c1.appendChild(el("h2",null,"Os 10 vídeos que mais ensinam"));
+  c1.appendChild(el("p","legend","Clique para assistir antes de gravar. Inscritos são do canal que postou."));
+  RADAR.forEach(function(r){
+    var box=el("div","seg"); box.appendChild(el("div","when",r.v));
+    var w=el("div","what");
+    var a=el("a",null,r.t); a.href="https://youtu.be/"+r.id; a.target="_blank"; a.rel="noopener";
+    var p=el("p","say"); p.appendChild(a); w.appendChild(p);
+    w.appendChild(el("span","name",r.ch+" · "+r.d+" · "+r.s+" inscritos"));
+    w.appendChild(el("p","legend",r.why));
+    box.appendChild(w); c1.appendChild(box);
+  });
+  panel.appendChild(c1);
+
+  var c2=el("section","card");
+  c2.appendChild(el("h2",null,"O que se repete"));
+  c2.appendChild(el("p","legend","São poucos casos por padrão. Trate como pista, não como regra."));
+  var ul=el("ul","todo"); PATTERNS.forEach(function(t){ ul.appendChild(el("li",null,t)); }); c2.appendChild(ul);
+  panel.appendChild(c2);
+
+  var c3=el("section","card");
+  c3.appendChild(el("h2",null,"Ordem de gravação"));
+  var ol=el("ul","todo");
+  ["Vídeo 1, ônibus de viagem: o assunto mais repetido nos vídeos grandes.",
+   "Vídeo 2, casal na carreta: parte de um Short de 1,57 milhão e substitui o antigo Ep. 3 (carreta e piso), que usava o mesmo piso do frete.",
+   "Vídeo 3, mini nacional x chinesa: responde ao choque de preço dos comentários e continua o vídeo da mini já postado.",
+   "O antigo Ep. 2 (escavadeira hidráulica de R$ 250 mil) fica de reserva. Não achei nenhum vídeo que o puxe."].forEach(function(t){ ol.appendChild(el("li",null,t)); });
+  c3.appendChild(ol);
+  c3.appendChild(el("p","legend","A folha do personagem do Rogério e o glossário de movimentos estão na página anterior (Roteiros do Rogério). Os prompts daqui já levam o glossário dentro."));
+  panel.appendChild(c3);
+}
+
+function renderEp(panel, ep){
+  var meta=el("section","card");
+  meta.appendChild(el("h2",null,ep.tab+" · "+ep.name));
+  var m=el("div","meta");
+  ep.meta.forEach(function(r, i){
+    var row=el("div","meta-row"); row.appendChild(el("div","meta-label",r[0]));
+    var val=el("div","meta-val"); val.appendChild(el("span",null,r[1]));
+    if(i>0 && r[0]!=="Produto Shopee"){ val.appendChild(copyBtn("Copiar", function(){ return r[1]; }, true, true)); }
+    row.appendChild(val); m.appendChild(row);
+  });
+  meta.appendChild(m); panel.appendChild(meta);
+
+  var todo=el("section","card"); todo.appendChild(el("h3",null,"Confira antes de gravar"));
+  var ul=el("ul","todo");
+  ep.todo.forEach(function(t){
+    var li=el("li");
+    var parts=t.split(/(https?:\/\/\S+)/);
+    parts.forEach(function(p){
+      if(/^https?:\/\//.test(p)){ var a=el("a",null,p); a.href=p; a.target="_blank"; a.rel="noopener"; li.appendChild(a); }
+      else if(p) li.appendChild(document.createTextNode(p));
+    });
+    ul.appendChild(li);
+  });
+  todo.appendChild(ul); panel.appendChild(todo);
+
+  var sc=el("section","card");
+  var sh=el("div","card-head"); sh.appendChild(el("h2",null,"1. Roteiro para gravar"));
+  sh.appendChild(copyBtn("Copiar roteiro", function(){ return spoken(ep); })); sc.appendChild(sh);
+  sc.appendChild(el("p","legend","O botão copia só a narração do vídeo longo. As linhas em cinza são as cenas para a IA de vídeo."));
+  ep.script.forEach(function(s){
+    if(s.cut){ var c=el("div","cut"); c.appendChild(el("span",null,s.cut)); sc.appendChild(c); return; }
+    if(s.short){
+      var box=el("div","shortend"); box.appendChild(el("span","name","Final do Short do YouTube (grave separado)"));
+      box.appendChild(el("p","say",s.short));
+      box.appendChild(copyBtn("Copiar final do Short", function(){ return s.short; }, true, true));
+      sc.appendChild(box); return;
+    }
+    var row=el("div","seg"); row.appendChild(el("div","when",s.t));
+    var w=el("div","what"); w.appendChild(el("span","name",s.n)); w.appendChild(el("p","say",s.s)); w.appendChild(el("p","scene",s.v));
+    row.appendChild(w); sc.appendChild(row);
+  });
+  panel.appendChild(sc);
+
+  var pc=el("section","card");
+  var ph=el("div","card-head"); ph.appendChild(el("h2",null,"2. Prompt para a IA de vídeo"));
+  ph.appendChild(copyBtn("Copiar prompt", function(){ return buildPrompt(ep); })); pc.appendChild(ph);
+  pc.appendChild(el("p","legend","Anexe o áudio gravado e a folha do personagem, depois cole este texto."));
+  var pre=el("pre","prompt"); pre.textContent=buildPrompt(ep); pc.appendChild(pre);
+  panel.appendChild(pc);
+  if(ep.sheet){
+    var sc2=el("section","card"); var sh2=el("div","card-head"); sh2.appendChild(el("h2",null,"3. Folha da Marta (gere uma vez)"));
+    sh2.appendChild(copyBtn("Copiar prompt da imagem", function(){ return ep.sheet; })); sc2.appendChild(sh2);
+    sc2.appendChild(el("p","legend","Gere esta imagem em uma IA de imagens e anexe junto com a folha do Rogério neste vídeo."));
+    var pre2=el("pre","prompt"); pre2.textContent=ep.sheet; sc2.appendChild(pre2); panel.appendChild(sc2);
+  }
+}
+var TABS = [{id:"radar", tab:"Radar", name:"O que viralizou"}].concat(EPS.map(function(e){ return {id:e.id, tab:e.tab, name:e.name}; }));
+function select(i){
+  document.querySelectorAll(".tab").forEach(function(t,j){ t.setAttribute("aria-selected", j===i ? "true":"false"); });
+  var panel=document.getElementById("panel"); panel.textContent="";
+  if(i===0) renderRadar(panel); else renderEp(panel, EPS[i-1]);
+  try{ history.replaceState(null,"","#"+TABS[i].id); }catch(e){}
+}
+(function(){
+  var tabs=document.getElementById("tabs");
+  TABS.forEach(function(v,i){
+    var b=el("button","tab"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected","false");
+    b.appendChild(el("span","t",v.tab)); b.appendChild(el("span","n",v.name));
+    b.addEventListener("click",function(){ select(i); });
+    tabs.appendChild(b);
+  });
+  var start=0; var h=(location.hash||"").replace("#","");
+  TABS.forEach(function(v,i){ if(v.id===h) start=i; });
+  select(start);
+})();
+</script>
