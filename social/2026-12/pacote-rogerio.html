@@ -1,0 +1,385 @@
+<title>Roteiros do Rogério</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: ferramenta de uso em celular. Abas: Personagem + 3 episódios. Cada episódio tem roteiro com cenas e um prompt para copiar. */
+:root {
+  --bg: #F2F3F5; --surface: #FFFFFF; --ink: #15181D; --muted: #566070; --line: #D8DCE2;
+  --accent: #F2B300; --accent-ink: #1B1500; --ph-bg: #FFE9A6; --ph-ink: #4A3600; --cut: #B25B00;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101216; --surface: #181B21; --ink: #ECEEF1; --muted: #9AA3B0; --line: #2A2F38;
+    --ph-bg: #4A3A00; --ph-ink: #FFE9A6; --cut: #F0A04B; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101216; --surface: #181B21; --ink: #ECEEF1; --muted: #9AA3B0; --line: #2A2F38;
+  --ph-bg: #4A3A00; --ph-ink: #FFE9A6; --cut: #F0A04B; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: 1.7rem; font-weight: 700; }
+h2 { font-size: 1.15rem; font-weight: 700; }
+h3 { font-size: 1rem; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.lead, .legend { color: var(--muted); }
+.legend { font-size: .9rem; }
+.tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.tab {
+  font: inherit; text-align: left; cursor: pointer; padding: 10px 12px; border-radius: 10px; min-width: 0;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); display: grid; gap: 2px;
+}
+.tab .t { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; }
+.tab .n { font-size: .8rem; color: var(--muted); line-height: 1.25; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tab[aria-selected="true"] .n { color: var(--accent-ink); }
+.tab:focus-visible, .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn { font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; border: 0; border-radius: 8px; padding: 9px 14px; background: var(--accent); color: var(--accent-ink); }
+.btn.small { padding: 6px 10px; font-size: .8rem; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.meta { display: grid; gap: 10px; }
+.meta-row { display: grid; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.meta-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.meta-label { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.meta-val { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+.meta-val span { min-width: 0; overflow-wrap: anywhere; }
+.seg { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.seg:first-of-type { border-top: 0; padding-top: 0; }
+.seg .when { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); padding-top: 3px; }
+.seg .what { min-width: 0; display: grid; gap: 6px; }
+.seg .name { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.seg .say { overflow-wrap: anywhere; }
+.seg .scene { font-size: .82rem; color: var(--muted); font-family: var(--font-mono); line-height: 1.5; overflow-wrap: anywhere; padding-left: 10px; border-left: 3px solid var(--line); }
+.cut { display: flex; align-items: center; gap: 10px; color: var(--cut); font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 6px 0; }
+.cut::before, .cut::after { content: ""; flex: 1; border-top: 2px dashed var(--cut); }
+.cut span { text-align: center; }
+.shortend { border: 2px dashed var(--cut); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+.shortend .say { overflow-wrap: anywhere; }
+.prompt { margin: 0; padding: 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-family: var(--font-mono); font-size: .8rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 520px; overflow-y: auto; }
+.todo { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.todo li { overflow-wrap: anywhere; }
+.moves { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.moves li { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.moves li:last-child { border-bottom: 0; padding-bottom: 0; }
+.moves b { font-family: var(--font-mono); font-size: .85rem; }
+.alert { background: var(--ph-bg); color: var(--ph-ink); border-radius: 10px; padding: 12px 14px; font-weight: 500; }
+a { color: inherit; text-underline-offset: 2px; overflow-wrap: anywhere; }
+@media (max-width: 460px) {
+  h1 { font-size: 1.45rem; }
+  .seg { grid-template-columns: minmax(0, 1fr); }
+  .seg .when { padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <div class="eyebrow">Série Quanto Sobra · mesmo personagem</div>
+    <h1>Roteiros do Rogério</h1>
+    <p class="lead">Três episódios com o mesmo personagem. Cada um tem a narração para você gravar, as cenas com movimento e o prompt para a IA de vídeo.</p>
+  </header>
+  <div class="tabs" role="tablist" aria-label="Seções" id="tabs"></div>
+  <div id="panel" class="panel" role="tabpanel" aria-live="polite"></div>
+</div>
+
+<script>
+/* ---------- blocos reutilizados nos prompts ---------- */
+var CHAR_EN = "CHARACTER: ROGÉRIO. Use the attached character reference sheet in every scene (same face, outfit and proportions). Brazilian man, 42, short black hair with a little gray at the temples, thick eyebrows, light stubble, round friendly face, expressive eyes. Always wears a white hard hat with a small yellow sticker with the letter R, an orange hi-vis vest over a gray t-shirt with rolled-up sleeves, work jeans and brown safety boots. Signature props: a small yellow notebook (the \"caderninho\") and a pocket calculator. He never speaks on screen (the narration is a separate voice). He acts with expressions and gestures only: eyebrow raise, head scratch, counting on fingers, checking his watch, shrug, thumbs up, writing in the notebook.";
+
+var MOVES = [
+  ["PUSH-IN", "Aproximação lenta no rosto ou na máquina", "slow push-in on the subject, scale 100% to 115% over 3 to 4 seconds"],
+  ["NUMBER SLAM", "Número grande que entra batendo na tela", "each key number enters big (140% down to 100%) with a quick 6-frame shake, as if hitting the screen, with a short thud"],
+  ["NOTEBOOK", "Close no caderninho, a mão escreve linha por linha", "close-up of Rogério's yellow notebook; a hand writes the figures line by line while the camera tilts down one line at a time"],
+  ["DROP", "Custos caem de cima e quicam na máquina", "cost items (icons with labels) fall from the top of the frame and land with a small bounce on the machine or in a bucket"],
+  ["SPLIT", "Tela dividida, comparação lado a lado", "vertical split screen with a divider wipe, left versus right comparison"],
+  ["WHIP-PAN", "Giro rápido de câmera como transição", "fast horizontal whip-pan with motion blur used as the transition between scenes"],
+  ["PARALLAX", "Três camadas se movendo em velocidades diferentes", "3 layers (foreground mud and dirt, character or machine in the middle, sky or city in the background) moving at different speeds"],
+  ["BEAT", "Reação rápida do Rogério", "short character reactions: eyebrow raise, head scratch, counting on fingers, checking the watch, shrug, thumbs up"],
+  ["COUNTER", "Contador que gira até o número final", "odometer-style counter that ticks up or down to the final number"],
+  ["STAMP", "Carimbo vermelho ou verde bate na tela", "a red or green stamp slams in with a slight rotation (-8 degrees) and a thud"]
+];
+
+var CHAR_SHEET = "Character reference sheet for an animated series. Subject: ROGÉRIO, Brazilian man, 42, short black hair with a little gray at the temples, thick eyebrows, light stubble, round friendly face, expressive eyes. Outfit: white hard hat with a small yellow sticker with the letter R, orange hi-vis vest over a gray t-shirt with rolled-up sleeves, work jeans, brown safety boots. Props: a small yellow notebook and a pocket calculator. Show 4 full-body views (front, three-quarter, side, back) plus 4 face expressions (neutral, worried, surprised, happy) and 2 hand poses (writing in the notebook, thumbs up). Stylized cartoon / comic-book illustration, thick clean outlines, saturated warm colors, flat neutral light-gray background, no environment. The only text allowed is a small label \"ROGÉRIO\". Same character design in every view.";
+
+var STYLE = "STYLE: stylized cartoon / comic-book illustration look, thick clean outlines, saturated warm colors (construction yellow, orange, steel blue), dramatic dusk and golden-hour lighting, subtle film grain. Vertical 9:16, 1080x1920. A cut every 3 to 5 seconds. No photorealistic faces, no real brand logos, no watermarks.\n\nTEXT ON SCREEN: Brazilian Portuguese, exactly as written between quotes, bold condensed uppercase yellow letters with a thick black outline (same look as the channel thumbnails). Keep all text inside the safe area: leave the bottom 20% and the right edge free. Add word-by-word captions in Portuguese synced to the narration.\n\nAUDIO: use ONLY the narration audio file I attach (Brazilian Portuguese, my own voice). Do not generate any voice. Add soft, low-volume background music with no vocals. Change scenes in sync with the narration. The timestamps below are approximate: follow the real audio.\n\nSTRUCTURE: the first 60 seconds must work as a standalone vertical video (hook, setup and result), because it will also be cut as a YouTube Short. The video then continues with the detailed part.";
+
+/* ---------- episódios ---------- */
+var EPS = [
+{
+  id: "ep1", tab: "Ep. 1", name: "Mini-escavadeira",
+  meta: [
+    ["Quando postar (sugestão)", "Domingo 6/12 às 18h"],
+    ["Título do vídeo longo", "Rogério comprou uma mini-escavadeira de R$ 160 mil: quanto sobra de verdade?"],
+    ["Título do Short", "Mini-escavadeira fatura 16 mil e sobra só 600? A conta do Rogério 🚜"],
+    ["Comentário para fixar", "🚜 Quanto você cobra a hora ou a diária da mini-escavadeira na sua região? Comenta que eu comparo na próxima conta!"],
+    ["Produto Shopee", "Óculos de proteção ou protetor auricular"]
+  ],
+  todo: [
+    "Todos os números são estimativas para mostrar a lógica. Confirme com 2 ou 3 locadoras e com o seu banco antes de gravar.",
+    "Esta versão troca o diesel de R$ 6 por R$ 7,33 o litro (valor de referência da revisão do piso do frete da ANTT). Por isso a sobra caiu de R$ 1.200 para R$ 600. Se você já gravou a versão antiga, mantenha os números dela.",
+    "Diária de R$ 300: anúncios de locação ficam entre R$ 220 e R$ 300. Hora de R$ 180: a referência de 2026 é para retroescavadeira com operador (R$ 180 a R$ 450, matéria do Monitor do Mercado). Parcela de R$ 4.400: R$ 160 mil em 60 meses a 1,8% ao mês.",
+    "Premissas minhas: manutenção R$ 1.200 (seco) e R$ 1.500 (com uso), seguro R$ 400, diesel 5 L por hora, prancha R$ 1.500, operador R$ 4.500 (o mesmo da retro).",
+    "Contas conferidas: seco 20 dias = R$ 6.000 contra R$ 6.000 de custo (sobra 0); serviço = R$ 16.200 menos R$ 15.600 (sobra R$ 600); dono opera = R$ 5.100; quitada = R$ 9.500. O diesel: 90 h × 5 L × R$ 7,33 = R$ 3.299, arredondado para R$ 3.300."
+  ],
+  script: [
+    {t:"0:00", n:"Gancho", s:"Rogério pegou 160 mil emprestado pra comprar uma mini-escavadeira. Ela fatura 16 mil por mês. E sobram só 600 reais.",
+     v:"Extreme close-up of Rogério looking worried at his yellow notebook, a yellow mini excavator behind him at golden hour. [PUSH-IN] on his face. Then three [NUMBER SLAM] hits in a row: \"R$ 160 MIL\", \"FATURA R$ 16 MIL\", \"SOBRA R$ 600\" (the last one in red)."},
+    {t:"0:07", n:"Quem é o Rogério", s:"Fala, pessoal. Esse é o Rogério. Largou a CLT e agora tem uma dúvida: alugar a máquina seca ou vender serviço com operador? Os números de hoje são estimativas. Confirme na sua região antes de investir.",
+     v:"Wide shot: Rogério walks toward the mini excavator on a muddy residential site ([PARALLAX]), stops and scratches his head ([BEAT]). A signpost appears with two arrows: \"ALUGAR SECA\" and \"SERVIÇO COM OPERADOR\". A lower third stays on screen: \"NÚMEROS ESTIMADOS · CONFIRME NA SUA REGIÃO\"."},
+    {t:"0:20", n:"Aluguel seco", s:"Aluguel seco: diária de 300 reais, 20 dias no mês, são 6 mil. Mas a parcela é 4 mil e 400, mais manutenção e seguro: 6 mil. Sobra zero.",
+     v:"The mini excavator parked in a yard. A calendar pops up with 20 days highlighted and a [COUNTER] reaching \"R$ 6.000\". Cost items [DROP] onto the machine: \"PARCELA R$ 4.400\", \"MANUTENÇÃO + SEGURO R$ 1.600\". Rogério writes in the notebook ([NOTEBOOK]), then a [STAMP] reads \"SOBRA: R$ 0\"."},
+    {t:"0:32", n:"Serviço com operador", s:"Serviço com operador: 180 reais a hora, 6 horas por dia, 15 dias: 16 mil e 200. Mas parcela, manutenção, seguro, diesel, prancha e operador somam 15 mil e 600. Sobram 600.",
+     v:"[WHIP-PAN] to the machine digging a trench with an operator (generic man in an orange vest) in the cab. [COUNTER] reaching \"R$ 16.200\". Six cost icons [DROP] one by one: \"PARCELA\", \"MANUTENÇÃO\", \"SEGURO\", \"DIESEL\", \"PRANCHA\", \"OPERADOR\". The total reads \"R$ 15.600\" and a red [STAMP] says \"SOBRA R$ 600\"."},
+    {t:"0:47", n:"O que muda", s:"E se o Rogério mesmo operar a máquina, sobram mais de 5 mil. Se ela for quitada, passa de 9 mil. Mesma máquina. Muda quem opera e quem paga a parcela.",
+     v:"Rogério climbs into the cab himself and gives a thumbs up ([BEAT]). The operator tag disappears: \"DONO OPERA: R$ 5.100\". A loan paper gets a green [STAMP] \"QUITADA\" and the [COUNTER] grows to \"R$ 9.500\"."},
+    {cut:"Corte do Short do YouTube aqui, perto de 1:00. Grave o final do Short abaixo."},
+    {short:"Você teria uma mini-escavadeira? Comenta quanto você cobra a hora na sua região. A conta linha por linha está no vídeo completo, link fixado."},
+    {t:"1:00", n:"Linha por linha: seco", s:"Agora vamos linha por linha. Aluguel seco. Diária de 300 reais. Nos anúncios de locação que achei, ela fica entre 220 e 300. Vinte dias no mês, e isso já é otimista, são 6 mil. A máquina é usada, custa 160 mil, financiada em 60 meses com juros de 1,8% ao mês: parcela de uns 4 mil e 400. Manutenção, 1.200. Seguro, 400. Total: 6 mil. Sobra zero. E se alugar só 18 dias, dá prejuízo de 600.",
+     v:"Close-up of the notebook with figures written line by line ([NOTEBOOK]). The calendar flips from 20 to 18 days and a red [STAMP] reads \"PREJUÍZO R$ 600\"."},
+    {t:"1:35", n:"Linha por linha: serviço", s:"Serviço com operador. Uma retroescavadeira com operador sai de 180 a 450 reais por hora, segundo uma matéria de 2026. Mini costuma cobrar menos, então eu uso 180. Seis horas por dia, 15 dias: 16 mil e 200. Custos: parcela, 4 mil e 400. Manutenção, que sobe com o uso, 1.500. Seguro, 400. Diesel: 90 horas, cinco litros por hora, a 7 reais e 33 o litro, quase 3 mil e 300. Prancha e deslocamento, 1.500. Operador, 4 mil e 500, o mesmo da retroescavadeira. Total: 15 mil e 600. Sobra: 600.",
+     v:"[SPLIT]: the left side shows the revenue calculation, the right side shows the cost list building line by line, with a [COUNTER] on the total."},
+    {t:"2:15", n:"O peso dos dias", s:"O que mais pesa é o número de dias de serviço. Cada dia vale 1.080 reais de faturamento. Com 10 dias em vez de 15, o faturamento cai pra 10 mil e 800. A parcela, o seguro e o operador continuam iguais. Aí a sobra fica no vermelho.",
+     v:"Two bars side by side: \"15 DIAS · R$ 16.200\" (yellow) and \"10 DIAS · R$ 10.800\" (red). Rogério checks his watch ([BEAT]). Under the red bar: \"PARCELA + SEGURO + OPERADOR CONTINUAM\"."},
+    {t:"2:50", n:"O que a planilha não mostra", s:"E tem o que a planilha não mostra. Máquina quebrada é máquina parada, e parada continua com parcela. Por isso, antes de comprar, tenha uma reserva de pelo menos duas parcelas.",
+     v:"The excavator with smoke coming from the engine. Rogério holds his head ([BEAT]). Invoice icons \"PARCELA\" keep falling over the idle machine ([DROP]). Text: \"PARADA = PARCELA CONTINUA\"."},
+    {t:"3:10", n:"Antes de comprar", s:"Antes de comprar, quatro perguntas. Um: tenho serviço garantido pra pelo menos 15 dias por mês? Dois: vou operar eu mesmo ou contratar? Três: o que acontece se eu ficar uma semana parado? Quatro: como levo a máquina até a obra, tenho prancha ou vou pagar toda vez?",
+     v:"Four icons appear one by one, each with a green check [STAMP]: \"SERVIÇO PARA 15 DIAS POR MÊS?\", \"VOU OPERAR OU CONTRATAR?\", \"E SE FICAR 1 SEMANA PARADO?\", \"COMO LEVO A MÁQUINA?\". Rogério counts on his fingers ([BEAT])."},
+    {t:"3:40", n:"Próximo episódio", s:"No próximo vídeo, o Rogério sobe de nível: uma escavadeira hidráulica de 250 mil reais. Vale a pena? Comenta quanto você cobra a hora ou a diária da mini-escavadeira na sua região, que eu comparo na próxima conta.",
+     v:"Rogério looks at a much bigger yellow excavator in the distance, shown as a silhouette with a big question mark ([PUSH-IN]). End card: \"PRÓXIMO: ESCAVADEIRA HIDRÁULICA R$ 250 MIL\" and \"QUANTO VOCÊ COBRA A HORA NA SUA REGIÃO?\"."}
+  ]
+},
+{
+  id: "ep2", tab: "Ep. 2", name: "Escavadeira hidráulica",
+  meta: [
+    ["Quando postar (sugestão)", "Segunda 7/12 às 12h"],
+    ["Título do vídeo longo", "Rogério pagou R$ 250 mil numa escavadeira hidráulica: sobra mesmo?"],
+    ["Título do Short", "Escavadeira de 250 mil fatura 32 mil e sobra 10 mil… se tiver serviço 🚜"],
+    ["Comentário para fixar", "🚜 Quantas horas por mês a sua escavadeira trabalha de verdade? Comenta que eu comparo na próxima conta!"],
+    ["Produto Shopee", "Luva de proteção ou capacete"]
+  ],
+  todo: [
+    "Quase tudo aqui é estimativa. Peça cotação de hora, de prancha e de manutenção a locadoras e oficinas da sua região antes de gravar.",
+    "Preço da máquina: achei um anúncio de uma Volvo EC220D 2014, com 11.330 horas, por R$ 250.000 (Curitiba). Outros anúncios de 2014 vão de R$ 210.000 (XCMG XE 210, Jacareí) a R$ 360.000 (12 mil horas, Campo Grande). Nenhum informa o peso: confira a tonelagem na ficha do modelo. São preços pedidos, não média de mercado.",
+    "Hora de R$ 300: é uma estimativa minha no meio da faixa de R$ 160 a R$ 440 por hora que aparece em editais públicos de 2026 para máquinas de linha amarela. Não achei preço de locação específico para 20 toneladas.",
+    "Parcela de R$ 6.850: R$ 250 mil em 60 meses a 1,8% ao mês. Operador de R$ 6.000: vem de um comentário de espectador dizendo que, em Balneário Camboriú e região, operador bom não sai por menos de R$ 6 a 7 mil. É um relato regional, não uma média. Manutenção R$ 3.500, seguro R$ 700, prancha 3 viagens de R$ 1.500, 6 h por dia e 18 dias por mês são premissas minhas.",
+    "A frase de que um conserto grande custa dezenas de milhares de reais é minha estimativa de ordem de grandeza. Confirme com uma oficina.",
+    "Contas conferidas: R$ 300 × 6 h × 18 dias = R$ 32.400; custos R$ 21.550; sobra R$ 10.850. Custo fixo (parcela + operador + seguro) = R$ 13.550, que dá 7,5 dias de serviço a R$ 1.800 por dia. Dono opera = R$ 16.850. Quitada e dono opera = R$ 23.700."
+  ],
+  script: [
+    {t:"0:00", n:"Gancho", s:"Rogério pagou 250 mil numa escavadeira hidráulica. Ela fatura 32 mil por mês. E sobram 10 mil, se tiver serviço.",
+     v:"Rogério in front of a large yellow hydraulic excavator (20 tons, generic, no logos) at a quarry-like site at golden hour. [PUSH-IN] on his face. [NUMBER SLAM] hits: \"R$ 250 MIL\", \"FATURA R$ 32 MIL\", \"SOBRA R$ 10 MIL\", then a small caption \"SE TIVER SERVIÇO\"."},
+    {t:"0:07", n:"Intro", s:"Fala, pessoal. Depois da mini, o Rogério subiu de nível. Os números de hoje são estimativas pra mostrar a lógica. Confirme na sua região antes de investir.",
+     v:"[WHIP-PAN] from the small mini excavator in the background to the large excavator. Rogério shrugs and smiles ([BEAT]). A lower third stays on screen: \"NÚMEROS ESTIMADOS · CONFIRME NA SUA REGIÃO\"."},
+    {t:"0:18", n:"A máquina", s:"A máquina é uma escavadeira hidráulica de classe 20 toneladas, usada, de 2014. Os anúncios que achei vão de 210 a 360 mil reais, com muitas horas de uso. Eu vou usar 250 mil. Financiada em 60 meses, a 1,8% ao mês, a parcela passa de 6 mil e 800.",
+     v:"Listing-style cards [DROP] onto the screen: \"ESCAVADEIRA 2014 USADA · R$ 210 A 360 MIL\", then \"PARCELA ≈ R$ 6.850 (60X · 1,8% A.M.)\". Rogério looks at the notebook ([NOTEBOOK])."},
+    {t:"0:30", n:"Receita", s:"Se ela trabalhar 6 horas por dia, 18 dias no mês, a 300 reais a hora, com o diesel por conta do cliente, são 32 mil e 400.",
+     v:"The excavator digs a big trench ([PARALLAX]). A calendar highlights 18 days. [COUNTER] reaching \"R$ 32.400\". A tag: \"DIESEL: POR CONTA DO CLIENTE\"."},
+    {t:"0:40", n:"Custos", s:"Mas tem parcela, operador de 6 mil, manutenção, seguro e a prancha pra levar a máquina até a obra. Tudo isso dá 21 mil e 550. Sobram 10 mil e 850.",
+     v:"Five cost items [DROP] onto the machine: \"PARCELA 6.850\", \"OPERADOR 6.000\", \"MANUTENÇÃO 3.500\", \"SEGURO 700\", \"PRANCHA 4.500\". The total reads \"R$ 21.550\" and a green [STAMP] says \"SOBRA R$ 10.850\"."},
+    {t:"0:52", n:"O custo fixo", s:"E repara: os primeiros sete dias e meio de serviço do mês só pagam o custo fixo.",
+     v:"A calendar fills day by day: the first 7.5 days turn red with \"CUSTO FIXO R$ 13.550\", the remaining days turn green. Rogério checks his watch ([BEAT])."},
+    {cut:"Corte do Short do YouTube aqui, perto de 1:00. Grave o final do Short abaixo."},
+    {short:"Você tem escavadeira? Quantas horas por mês ela trabalha de verdade? Comenta aí. A conta linha por linha está no vídeo completo, link fixado."},
+    {t:"1:00", n:"Linha por linha", s:"Agora linha por linha. Receita: 300 reais por hora, vezes 6 horas, vezes 18 dias, 32 mil e 400. O valor da hora é uma estimativa: nos editais públicos de 2026, a hora de máquina de linha amarela vai de 160 a 440 reais. Custos: parcela, 6.850. Operador, 6 mil, porque tem espectador dizendo que operador bom não sai por menos de 6 a 7 mil. Manutenção, 3.500. Seguro, 700. Prancha: três viagens por mês, a 1.500 cada, 4.500. Total: 21 mil e 550.",
+     v:"[SPLIT]: left side the revenue formula, right side the cost list building line by line. [NOTEBOOK] close-up for the total. [COUNTER] on \"R$ 21.550\"."},
+    {t:"1:50", n:"Os cenários", s:"Agora os cenários. Financiada, com operador contratado: sobram 10 mil e 850. Se o Rogério mesmo opera: some o salário de 6 mil, sobram 16 mil e 850. E se a máquina for quitada e ele operar: some a parcela, sobram 23 mil e 700.",
+     v:"Three columns appear one after another with [COUNTER]: \"FINANCIADA + OPERADOR: R$ 10.850\", \"DONO OPERA: R$ 16.850\", \"QUITADA + DONO OPERA: R$ 23.700\". Rogério climbs into the cab in the second column ([BEAT])."},
+    {t:"2:20", n:"O risco", s:"Só que o risco aqui é maior. Cada dia de serviço vale 1.800 reais, e um conserto grande, como o trem de rolagem ou a bomba hidráulica, pode custar dezenas de milhares de reais. Máquina parada continua com parcela e operador.",
+     v:"The excavator stopped, steam rising from a hydraulic hose. Rogério holds his head ([BEAT]). Floating invoices \"PARCELA\" and \"OPERADOR\" keep falling ([DROP]). A red [STAMP]: \"PARADA = PREJUÍZO\"."},
+    {t:"2:50", n:"Como se proteger", s:"Três cuidados: contrato com número mínimo de horas, reserva de pelo menos duas parcelas, e olhar o histórico de manutenção e as horas da máquina antes de comprar. Uma das usadas que eu vi tinha mais de 11 mil horas.",
+     v:"Three icons with green check [STAMP]: \"CONTRATO COM HORAS MÍNIMAS\", \"RESERVA DE 2 PARCELAS\", \"HORAS E MANUTENÇÃO\". A horímetro (hour meter) close-up showing \"11.330 H\" ([PUSH-IN])."},
+    {t:"3:20", n:"Próximo episódio", s:"No próximo vídeo, o Rogério cansou de pagar prancha e quer ter a própria carreta. E tem uma lei nova de frete no meio. Comenta quantas horas por mês a sua escavadeira trabalha, que eu comparo na próxima conta.",
+     v:"Rogério stands beside a flatbed truck carrying the excavator, looking at a highway sign ([PARALLAX]). End card: \"PRÓXIMO: CARRETA + LEI DO PISO DO FRETE\" and \"QUANTAS HORAS POR MÊS A SUA ESCAVADEIRA TRABALHA?\"."}
+  ]
+},
+{
+  id: "ep3", tab: "Ep. 3", name: "Carreta e piso do frete",
+  meta: [
+    ["Quando postar (sugestão)", "Segunda 7/12 às 18h30"],
+    ["Título do vídeo longo", "Rogério quer uma carreta de R$ 500 mil: o piso do frete garante lucro?"],
+    ["Título do Short", "A lei do piso do frete garante lucro pro caminhoneiro? A conta do Rogério 🚛"],
+    ["Comentário para fixar", "🚛 Você já recebeu abaixo do piso? Quanto custa por km rodar a sua carreta? Comenta que eu comparo na próxima conta!"],
+    ["Produto Shopee", "Carregador veicular 24V ou suporte de celular para caminhão"]
+  ],
+  todo: [
+    "Confira o texto da Lei nº 15.485, de 5 de agosto de 2026. O que a busca mostrou: o piso mínimo do frete passou a ser vinculativo, e quem não respeita pode ter que indenizar o transportador em até 2 vezes o valor do piso. Link: https://legis.senado.leg.br/norma/43632992/publicacao/43634632",
+    "Faixa do piso: pela Resolução ANTT nº 6.084/2026, o coeficiente de deslocamento da carga geral em lotação vai de R$ 3,98 por km (2 eixos) a R$ 9,20 por km (9 eixos). Não consegui confirmar o valor exato da carreta, por isso o roteiro usa R$ 6 por km só como exemplo. Calcule o seu na calculadora oficial da ANTT. Matéria de referência: https://agenciagov.ebc.com.br/noticias/202608/confira-como-fica-o-calculo-do-piso-minimo-do-frete-para-cargas-rodoviarias",
+    "Custo de R$ 4,50 a R$ 6,50 por km (carreta de 4 a 5 eixos, com diesel, pneus, manutenção, seguro e depreciação): é uma estimativa de mercado citada em um guia, sem data nem metodologia. Fonte: https://napista.com.br/radar/guia-cavalo-mecanico-usado-compra",
+    "Preços: anúncios de cavalo Scania R440 2014 variam de R$ 217.000 (6x2, 420 mil km) a R$ 340.000 (6x4, 840 mil km); um R440 6x2 2014 com 570 mil km aparece por R$ 260.000. Uso um cavalo de R$ 300.000. Graneleira nova de 4 eixos: anúncios entre R$ 199.000 e R$ 210.000, uso R$ 200.000. Total R$ 500.000. São preços pedidos, não média de mercado. Parcela de R$ 13.700: R$ 500 mil em 60 meses a 1,8% ao mês.",
+    "A viagem de 900 km é exemplo meu. Confira na calculadora da ANTT como o retorno vazio e a carga e descarga entram no piso antes de gravar.",
+    "Contas conferidas: 1.000 km × R$ 6 = R$ 6.000; custo de R$ 4.500 a R$ 6.500; resultado de +R$ 1.500 a -R$ 500. 900 km × R$ 6 = R$ 5.400; custo de R$ 4.050 a R$ 5.850; resultado de +R$ 1.350 a -R$ 450."
+  ],
+  script: [
+    {t:"0:00", n:"Gancho", s:"Rogério quer comprar uma carreta de 500 mil reais. A lei agora garante o piso do frete. Mas o piso garante lucro?",
+     v:"Rogério at a highway rest stop at dusk beside a used white tractor-trailer (generic, no logos). [PUSH-IN] on his face. [NUMBER SLAM]: \"CARRETA R$ 500 MIL\", then \"LEI DO PISO DO FRETE\", then \"LUCRO?\"."},
+    {t:"0:07", n:"Intro", s:"Depois da mini e da escavadeira, o Rogério cansou de pagar prancha e quer ter a própria carreta. Os números de hoje são estimativas. Confirme na calculadora da ANTT.",
+     v:"Rogério scratches his head ([BEAT]) looking at a flatbed bill labeled \"PRANCHA\". [WHIP-PAN] to the tractor-trailer. A lower third stays on screen: \"NÚMEROS ESTIMADOS · CONFIRME NA CALCULADORA DA ANTT\"."},
+    {t:"0:18", n:"A lei", s:"Primeiro, o que mudou. Uma lei de agosto de 2026 tornou o piso mínimo do frete obrigatório. Quem paga abaixo pode ter que indenizar o caminhoneiro em até duas vezes o valor do piso.",
+     v:"A document [STAMP] \"LEI Nº 15.485/2026\" slams in. A horizontal line labeled \"PISO\" appears across a price bar; a hand tries to pay under the line and a red \"X\" blocks it ([STAMP])."},
+    {t:"0:31", n:"O piso", s:"O piso vai de 3 reais e 98 por quilômetro, pra dois eixos, até 9 reais e 20, pra nove eixos. Pra carreta, eu vou usar 6 reais por km, só pra ilustrar.",
+     v:"A number line from \"2 EIXOS R$ 3,98/KM\" to \"9 EIXOS R$ 9,20/KM\". A marker slides to \"CARRETA ≈ R$ 6/KM (EXEMPLO)\" with a [COUNTER]."},
+    {t:"0:42", n:"O custo", s:"E rodar uma carreta custa entre 4 reais e 50 e 6 reais e 50 por km, com diesel, pneus, manutenção e depreciação, segundo uma estimativa de mercado.",
+     v:"Cost icons [DROP] onto the truck: \"DIESEL\", \"PNEUS\", \"MANUTENÇÃO\", \"SEGURO\", \"DEPRECIAÇÃO\". A range bar appears: \"R$ 4,50 A R$ 6,50 POR KM\"."},
+    {t:"0:52", n:"O resultado", s:"Ou seja, a cada mil quilômetros, o Rogério recebe 6 mil e fica com 1.500, ou perde 500. O piso protege, mas não garante lucro.",
+     v:"[SPLIT] bar for 1,000 km: green \"+ R$ 1.500\" on one side, red \"- R$ 500\" on the other. Rogério shrugs ([BEAT]). A [STAMP] reads \"PISO PROTEGE. NÃO GARANTE LUCRO.\"."},
+    {cut:"Corte do Short do YouTube aqui, perto de 1:00. Grave o final do Short abaixo."},
+    {short:"Você é caminhoneiro? Já recebeu abaixo do piso? Comenta aí. A conta linha por linha está no vídeo completo, link fixado."},
+    {t:"1:00", n:"O preço da carreta", s:"Agora linha por linha. O Rogério olhou anúncios. Um cavalo Scania R440 de 2014 aparece de 217 a 340 mil reais, conforme o quilômetro rodado. Ele vai de 300 mil. Uma carreta graneleira nova de quatro eixos sai por uns 200 mil. Total: 500 mil reais. Financiado em 60 meses a 1,8% ao mês, a parcela fica perto de 13 mil e 700.",
+     v:"Listing-style cards [DROP]: \"CAVALO R440 2014 · R$ 217 A 340 MIL (USO R$ 300 MIL)\" and \"GRANELEIRA NOVA · R$ 200 MIL\", merging into \"TOTAL ≈ R$ 500 MIL\" with a [COUNTER]. Then \"PARCELA ≈ R$ 13.700 (60X · 1,8% A.M.)\" ([NOTEBOOK])."},
+    {t:"1:40", n:"Uma viagem de 900 km", s:"Vamos a uma viagem de 900 quilômetros. A 6 reais por km, são 5 mil e 400 de frete. O custo fica entre 4 mil e 50 e 5 mil e 850. Resultado: entre 1.350 de lucro e 450 de prejuízo.",
+     v:"A map with a route line of 900 km ([PARALLAX] over the highway). Counters: \"FRETE R$ 5.400\", \"CUSTO R$ 4.050 A R$ 5.850\", then \"+ R$ 1.350\" (green) and \"- R$ 450\" (red)."},
+    {t:"2:15", n:"Quando fecha no azul", s:"Quando o Rogério fecha no azul? Quando o custo está na parte de baixo da faixa, quando tem carga na volta e quando a carreta passa pouco tempo parada. E o retorno vazio entra na conta do piso, então confira na calculadora da ANTT como fica a sua viagem.",
+     v:"Three icons with green check [STAMP]: \"CUSTO NA PARTE DE BAIXO\", \"CARGA NA VOLTA\", \"POUCO TEMPO PARADO\". Rogério counts on his fingers ([BEAT])."},
+    {t:"2:50", n:"Cuidados", s:"Três cuidados: calcule o piso da sua carga na calculadora da ANTT, guarde o contrato e o comprovante do frete, porque é isso que prova o valor combinado, e não esqueça que a parcela sai todo mês, com ou sem frete.",
+     v:"A phone screen showing a calculator labeled \"CALCULADORA ANTT\", a signed contract, and a calendar with \"PARCELA TODO MÊS\" ([DROP] one by one)."},
+    {t:"3:20", n:"A pergunta do Rogério", s:"E tem a pergunta do Rogério: comprar a carreta, ou continuar pagando prancha? A resposta depende de quantos quilômetros por mês ele roda e de quanto frete tem garantido. Sem frete garantido, nem o piso salva uma parcela de 13 mil e 700.",
+     v:"Rogério between two paths: one with the flatbed truck labeled \"PAGAR PRANCHA\", the other with the tractor-trailer labeled \"CARRETA PRÓPRIA\" ([SPLIT]). A big question mark, [PUSH-IN]."},
+    {t:"3:50", n:"Fechamento", s:"Comenta: você já recebeu abaixo do piso? Quanto custa por km rodar a sua carreta? Eu comparo na próxima conta, e o Rogério volta com mais uma máquina.",
+     v:"End card: \"VOCÊ JÁ RECEBEU ABAIXO DO PISO?\" and \"QUANTO CUSTA POR KM RODAR A SUA CARRETA?\". Rogério gives a thumbs up ([BEAT]) as the truck drives away ([PARALLAX])."}
+  ]
+}
+];
+
+/* ---------- utilidades ---------- */
+function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+function copyText(text, btn, label){
+  function done(){ btn.textContent="Copiado"; setTimeout(function(){ btn.textContent=label; },1800); }
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ btn.textContent="Selecione e copie"; }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, fallback); } else fallback();
+}
+function copyBtn(label, getText, small, ghost){
+  var b=el("button","btn"+(small?" small":"")+(ghost?" ghost":""),label); b.type="button";
+  b.addEventListener("click",function(){ copyText(getText(),b,label); }); return b;
+}
+function glossary(){
+  return "MOVEMENT GLOSSARY (the codes in square brackets in the scenes below):\n" + MOVES.map(function(m){ return "[" + m[0] + "] = " + m[2] + "."; }).join("\n");
+}
+function spoken(ep){ return ep.script.filter(function(s){ return s.s; }).map(function(s){ return s.s; }).join("\n\n"); }
+function buildPrompt(ep){
+  var scenes = ep.script.filter(function(s){ return s.v; }).map(function(s){ return s.t + " " + s.n.toUpperCase() + ". " + s.v; }).join("\n\n");
+  return STYLE + "\n\n" + CHAR_EN + "\n\n" + glossary() + "\n\nSCENES\n\n" + scenes + "\n\nThe cut for the YouTube Short happens near 1:00 (the narration there ends with a separate call-to-action line that I will record). Keep the scene at 0:47 to 1:00 visually complete as an ending.";
+}
+
+/* ---------- painéis ---------- */
+function renderChar(panel){
+  var c1=el("section","card");
+  c1.appendChild(el("h2",null,"Como a série funciona"));
+  c1.appendChild(el("p",null,"O Rogério é um ex-CLT que enfrenta uma decisão de compra por episódio. A sua voz calcula quanto sobra, e o final de cada vídeo anuncia o próximo. Por que isso: no TikTok as pessoas procuram o personagem e pedem parte 2 (buscas como \"Rogério agregado\" e \"homem do caminhão parte 2\"). Um personagem fixo transforma isso em hábito."));
+  var ul=el("ul","todo");
+  ["Ep. 1: mini-escavadeira. Ele começa pequeno.","Ep. 2: escavadeira hidráulica. Sobe de nível e o risco cresce.","Ep. 3: carreta e piso do frete. Cansa de pagar prancha e pensa em ter a própria carreta."].forEach(function(t){ ul.appendChild(el("li",null,t)); });
+  c1.appendChild(ul);
+  c1.appendChild(el("p","legend","O nome Rogério é uma sugestão. Se o personagem do seu vídeo do agregado tem outro nome, troque no roteiro."));
+  panel.appendChild(c1);
+
+  var c0=el("section","card");
+  c0.appendChild(el("h2",null,"Sobre o vídeo de referência"));
+  var a=el("div","alert","Não consegui abrir o link do TikTok. Este ambiente bloqueia o TikTok. Os movimentos abaixo são um vocabulário genérico, não copiado do seu vídeo.");
+  c0.appendChild(a);
+  c0.appendChild(el("p",null,"Para eu encaixar as movimentações dele, mande de 5 a 8 prints de momentos diferentes (abertura, troca de cena, entrada dos números, fechamento) ou descreva o que se mexe em cada momento. Eu troco os códigos de movimento nos 3 episódios."));
+  panel.appendChild(c0);
+
+  var c2=el("section","card");
+  var h2=el("div","card-head"); h2.appendChild(el("h2",null,"1. Folha do personagem"));
+  h2.appendChild(copyBtn("Copiar prompt da imagem", function(){ return CHAR_SHEET; })); c2.appendChild(h2);
+  c2.appendChild(el("p","legend","Gere esta imagem uma vez em uma IA de imagens e anexe o resultado em todos os prompts de vídeo. É o que mantém o Rogério igual nos 3 episódios."));
+  var pre=el("pre","prompt"); pre.textContent=CHAR_SHEET; c2.appendChild(pre);
+  panel.appendChild(c2);
+
+  var c3=el("section","card");
+  c3.appendChild(el("h2",null,"2. Movimentos usados nas cenas"));
+  c3.appendChild(el("p","legend","Os códigos entre colchetes nas cenas apontam para esta lista. Eles já vão explicados dentro de cada prompt."));
+  var ml=el("ul","moves");
+  MOVES.forEach(function(m){ var li=el("li"); li.appendChild(el("b",null,"["+m[0]+"]")); li.appendChild(el("span",null,m[1])); ml.appendChild(li); });
+  c3.appendChild(ml);
+  panel.appendChild(c3);
+}
+function renderEp(panel, ep){
+  var meta=el("section","card");
+  meta.appendChild(el("h2",null,ep.tab+" · "+ep.name));
+  var m=el("div","meta");
+  ep.meta.forEach(function(r, i){
+    var row=el("div","meta-row"); row.appendChild(el("div","meta-label",r[0]));
+    var val=el("div","meta-val"); val.appendChild(el("span",null,r[1]));
+    if(i>0 && r[0]!=="Produto Shopee"){ val.appendChild(copyBtn("Copiar", function(){ return r[1]; }, true, true)); }
+    row.appendChild(val); m.appendChild(row);
+  });
+  meta.appendChild(m); panel.appendChild(meta);
+
+  var todo=el("section","card"); todo.appendChild(el("h3",null,"Confira antes de gravar"));
+  var ul=el("ul","todo");
+  ep.todo.forEach(function(t){
+    var li=el("li");
+    var parts=t.split(/(https?:\/\/\S+)/);
+    parts.forEach(function(p){
+      if(/^https?:\/\//.test(p)){ var a=el("a",null,p); a.href=p; a.target="_blank"; a.rel="noopener"; li.appendChild(a); }
+      else if(p) li.appendChild(document.createTextNode(p));
+    });
+    ul.appendChild(li);
+  });
+  todo.appendChild(ul); panel.appendChild(todo);
+
+  var sc=el("section","card");
+  var sh=el("div","card-head"); sh.appendChild(el("h2",null,"1. Roteiro para gravar"));
+  sh.appendChild(copyBtn("Copiar roteiro", function(){ return spoken(ep); })); sc.appendChild(sh);
+  sc.appendChild(el("p","legend","O botão copia só a narração do vídeo longo. As linhas em cinza são as cenas para a IA de vídeo."));
+  ep.script.forEach(function(s){
+    if(s.cut){ var c=el("div","cut"); c.appendChild(el("span",null,s.cut)); sc.appendChild(c); return; }
+    if(s.short){
+      var box=el("div","shortend"); box.appendChild(el("span","name","Final do Short do YouTube (grave separado)"));
+      box.appendChild(el("p","say",s.short));
+      box.appendChild(copyBtn("Copiar final do Short", function(){ return s.short; }, true, true));
+      sc.appendChild(box); return;
+    }
+    var row=el("div","seg"); row.appendChild(el("div","when",s.t));
+    var w=el("div","what"); w.appendChild(el("span","name",s.n)); w.appendChild(el("p","say",s.s)); w.appendChild(el("p","scene",s.v));
+    row.appendChild(w); sc.appendChild(row);
+  });
+  panel.appendChild(sc);
+
+  var pc=el("section","card");
+  var ph=el("div","card-head"); ph.appendChild(el("h2",null,"2. Prompt para a IA de vídeo"));
+  ph.appendChild(copyBtn("Copiar prompt", function(){ return buildPrompt(ep); })); pc.appendChild(ph);
+  pc.appendChild(el("p","legend","Anexe o áudio gravado e a folha do personagem, depois cole este texto."));
+  var pre=el("pre","prompt"); pre.textContent=buildPrompt(ep); pc.appendChild(pre);
+  panel.appendChild(pc);
+}
+var TABS = [{id:"personagem", tab:"Personagem", name:"Rogério e movimentos"}].concat(EPS.map(function(e){ return {id:e.id, tab:e.tab, name:e.name}; }));
+function select(i){
+  document.querySelectorAll(".tab").forEach(function(t,j){ t.setAttribute("aria-selected", j===i ? "true":"false"); });
+  var panel=document.getElementById("panel"); panel.textContent="";
+  if(i===0) renderChar(panel); else renderEp(panel, EPS[i-1]);
+  try{ history.replaceState(null,"","#"+TABS[i].id); }catch(e){}
+}
+(function(){
+  var tabs=document.getElementById("tabs");
+  TABS.forEach(function(v,i){
+    var b=el("button","tab"); b.type="button"; b.setAttribute("role","tab"); b.setAttribute("aria-selected","false");
+    b.appendChild(el("span","t",v.tab)); b.appendChild(el("span","n",v.name));
+    b.addEventListener("click",function(){ select(i); });
+    tabs.appendChild(b);
+  });
+  var start=0; var h=(location.hash||"").replace("#","");
+  TABS.forEach(function(v,i){ if(v.id===h) start=i; });
+  select(start);
+})();
+</script>
